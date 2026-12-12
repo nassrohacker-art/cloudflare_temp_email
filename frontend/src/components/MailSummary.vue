@@ -5,127 +5,100 @@ import { useGlobalState } from '../store';
 import { utcToLocalDate } from '../utils';
 import AiExtractInfo from './AiExtractInfo.vue';
 import { useScopedI18n } from '@/i18n/app';
-
 const { useUTCDate, isDark } = useGlobalState();
 const themeVars = useThemeVars();
 const mutedTextColor = computed(() => isDark.value
   ? themeVars.value.textColor3
   : `color-mix(in srgb, ${themeVars.value.textColor3} 65%, ${themeVars.value.textColor2})`);
 const { t } = useScopedI18n('components.MailContentRenderer');
-
 const props = defineProps({
   mail: { type: Object, required: true },
   showEMailTo: { type: Boolean, default: true },
   enableMailReadStatus: { type: Boolean, default: false },
   previewLineClamp: { type: Number, default: 0 },
 });
-
-const receivedAt = computed(() => new Date(`${props.mail.created_at} UTC`));
+const receivedAt = computed(() => new Date(`${props.mail.created_at}UTC`));
+const senderName = computed(() => {
+  const raw = String(props.mail.source || '').trim();
+  const display = raw.split('<')[0].trim();
+  if (display && !display.includes('@')) return display;
+  const local = (display || raw).split('@')[0].replace(/[._-]+/g, ' ').trim();
+  return local ? local.charAt(0).toUpperCase() + local.slice(1) : raw;
+});
+const snippet = computed(() => {
+  const text = String(props.mail.text || props.mail.subject || '').replace(/\s+/g, ' ').trim();
+  if (!text) return '';
+  return `${text.slice(0, 90)}...`;
+});
 </script>
-
 <template>
-  <div class="mail-summary">
-    <n-flex align="center" :wrap="false" :size="6">
-      <div class="mail-summary-sender" :title="mail.source">
+  <div class="mail-summary mail-card">
+    <div class="mail-card-top">
+      <div class="mail-card-sender" :title="mail.source">
         <span v-if="enableMailReadStatus && mail.is_unread === 1" class="mail-summary-unread-dot" />
         <n-ellipsis>
-          <n-text v-if="showEMailTo" depth="3" class="mail-summary-muted">{{ t('from') }}: </n-text><n-text depth="2">{{ mail.source || '—' }}</n-text>
+          <n-text strong class="mail-card-sender-name">{{ senderName }}</n-text>
         </n-ellipsis>
       </div>
-      <n-text depth="3" class="mail-summary-date mail-summary-muted" :title="utcToLocalDate(mail.created_at, useUTCDate)">
-        <n-time v-if="!Number.isNaN(receivedAt.getTime())" :time="receivedAt"
-          :time-zone="useUTCDate ? 'UTC' : undefined" format="yy/MM/dd" />
-        <template v-else>{{ utcToLocalDate(mail.created_at, useUTCDate) }}</template>
+      <n-text depth="3" class="mail-summary-date mail-summary-muted" :title="utcToLocalDate(mail.created_at, useUTCDate.value)">
+        <n-time v-if="!Number.isNaN(receivedAt.getTime())" :time="receivedAt" format="yyyy-MM-dd HH:mm:ss" :timezone="useUTCDate ? 'UTC' : undefined" />
+        <span v-else>{{ mail.created_at }}</span>
       </n-text>
-    </n-flex>
-    <div v-if="showEMailTo" class="mail-summary-recipient">
-      <n-ellipsis>
-        <n-text depth="3" class="mail-summary-muted">{{ t('to') }}: </n-text><n-text depth="2">{{ mail.address }}</n-text>
+    </div>
+    <div v-if="snippet" class="mail-card-snippet">
+      <n-ellipsis :line-clamp="2" :tooltip="false">
+        <n-text depth="3" class="mail-summary-muted">{{ snippet }}</n-text>
       </n-ellipsis>
     </div>
-    <div class="mail-summary-subject" :title="`ID: ${mail.id}\n${mail.subject || ''}`">
-      <n-ellipsis><n-text strong depth="1">{{ mail.subject || '—' }}</n-text></n-ellipsis>
-    </div>
-    <div v-if="mail.text && previewLineClamp > 0" class="mail-summary-preview">
-      <n-ellipsis :line-clamp="previewLineClamp" :tooltip="false"><n-text depth="3" class="mail-summary-muted">{{ mail.text }}</n-text></n-ellipsis>
-    </div>
-    <AiExtractInfo :metadata="mail.metadata" compact />
+    <AiExtractInfo v-if="mail.aiExtractInfo" :ai-extract-info="mail.aiExtractInfo" />
   </div>
 </template>
-
 <style scoped>
 .mail-summary {
-  min-width: 0;
-  width: 100%;
-  line-height: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px;
+  margin-bottom: 10px;
+  background-color: var(--n-card-color, #ffffff);
+  border: 1px solid var(--n-border-color);
+  border-radius: 12px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 }
-
-.mail-summary-sender {
+.mail-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+.mail-card-sender {
   display: flex;
   align-items: center;
   gap: 6px;
   min-width: 0;
   flex: 1;
-  font-size: 13px;
 }
-
-.mail-summary :deep(.n-ellipsis) {
+.mail-card-sender-name {
+  font-size: 16px;
+}
+.mail-card-snippet {
   min-width: 0;
-}
-
-.mail-summary-sender :deep(.n-ellipsis) {
-  flex: 1;
-}
-
-.mail-summary-recipient {
-  margin-top: 4px;
-}
-
-.mail-summary-recipient :deep(.n-ellipsis) {
-  display: block;
-}
-
-.mail-summary-subject {
-  font-size: 15px;
-  margin-top: 4px;
-}
-
-.mail-summary-muted {
-  color: v-bind(mutedTextColor);
-}
-
-.mail-summary-preview {
   font-size: 13px;
   line-height: 18px;
-  margin-top: 8px;
 }
-
-.mail-summary-preview :deep(.n-ellipsis) {
-  display: -webkit-box;
-  overflow-wrap: anywhere;
-}
-
-.mail-summary-recipient,
-.mail-summary-date {
-  font-size: 12px;
-}
-
 .mail-summary-unread-dot {
-  flex: 0 0 7px;
-  height: 7px;
+  flex-shrink: 0;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
-  background: v-bind('themeVars.infoColor');
+  background-color: #18a058;
 }
-
-.mail-summary :deep(.ai-extract-info) {
-  margin: 2px 0 0;
+.mail-summary-date {
+  flex-shrink: 0;
+  white-space: nowrap;
 }
-
-.mail-summary :deep(.n-tag) {
-  max-width: 100%;
-}
-
-.mail-summary :deep(.n-tag__content) {
-  min-width: 0;
+.mail-summary-muted {
+  color: v-bind(mutedTextColor);
 }
 </style>
