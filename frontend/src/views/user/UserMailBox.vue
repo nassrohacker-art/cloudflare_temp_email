@@ -82,13 +82,13 @@ onMounted(async () => {
     <div style="margin-top: 10px;">
         <div class="user-mailbox-address" v-if="displayAddress">
             <span class="user-mailbox-address-text">{{ displayAddress }}</span>
-            <n-button size="small" type="primary" @click="copyAddress">{{ t('Copy') }}</n-button>
+            <n-button size="small" type="primary" @click="copyAddress">Copy</n-button>
         </div>
         <div class="user-mailbox-credential" v-if="displayAddress">
             <n-button size="small" type="primary" tertiary @click="revealCredential">Credential</n-button>
             <div v-if="showCredential && mailboxCredential" class="user-mailbox-credential-code">
                 <span class="user-mailbox-credential-text">{{ mailboxCredential }}</span>
-                <n-button size="small" type="primary" @click="copyCredential">{{ t('Copy') }}</n-button>
+                <n-button size="small" type="primary" @click="copyCredential">Copy</n-button>
             </div>
             <div v-if="showCredential && mailboxCredential" class="user-mailbox-credential-hint">Paste this code into the Mailbox Credential tab to sign in again without your email and password.</div>
         </div>
