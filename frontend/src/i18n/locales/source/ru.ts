@@ -192,7 +192,7 @@ export const ruMessages = {
   "views.Header.menu": "Меню",
   "views.Header.ok": "Хорошо.",
   "views.Header.status": "Статус",
-  "views.Header.title": "Cloudflare Temp Email",
+  "views.Header.title": "Emails",
   "views.Header.userCenter": "Пользовательский центр",
   "views.user.BindAddress.logout": "Выйти",
   "views.Admin.about": "О нас",
