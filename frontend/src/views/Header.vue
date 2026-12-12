@@ -111,7 +111,7 @@ onMounted(async () => {
     <n-layout-header class="header" bordered>
         <div class="header-content">
             <div class="header-left">
-                <n-page-header @back="() => router.push(getRouterPathWithLang('/'))">
+                <n-page-header :on-back="['/', '/user'].includes(route.path.replace(/^\/[A-Za-z]{2,3}(-[A-Za-z]{2,4})?(\/|$)/, '/')) ? undefined : () => router.push(getRouterPathWithLang('/'))">
                     <template #avatar>
                         <div @click="logoClick">
                             <svg class="header-logo" viewBox="0 0 48 48" width="40" height="40" role="img" aria-label="Emails logo">
@@ -136,7 +136,7 @@ onMounted(async () => {
             <div class="header-right" v-if="!isMobile">
                 <n-menu v-model:value="menuValue" mode="horizontal" :options="menuOptions" responsive />
                 <div class="header-extra">
-                    <n-dropdown trigger="hover" :options="localeOptions" @select="handleLocaleSelect">
+                    <n-dropdown trigger="hover" placement="bottom-end" :options="localeOptions" @select="handleLocaleSelect">
                         <n-button quaternary circle class="header-action-btn">
                             <template #icon>
                                 <n-icon>
@@ -166,11 +166,11 @@ onMounted(async () => {
             </div>
         </div>
     </n-layout-header>
-    <n-drawer v-model:show="showMobileMenu" :width="280" placement="top" class="mobile-menu-drawer">
+    <n-drawer v-model:show="showMobileMenu" :width="280" placement="right" class="mobile-menu-drawer">
         <n-drawer-content :title="t('menu')" closable>
             <n-menu v-model:value="menuValue" :options="menuOptions" @update:value="showMobileMenu = false" />
             <div class="mobile-menu-actions">
-                <n-dropdown trigger="click" :options="localeOptions" @select="(key) => { handleLocaleSelect(key); showMobileMenu = false }">
+                <n-dropdown trigger="click" placement="bottom-end" :options="localeOptions" @select="(key) => { handleLocaleSelect(key); showMobileMenu = false }">
                     <n-button quaternary block class="mobile-menu-action-btn">
                         <template #icon>
                             <n-icon>
@@ -291,4 +291,4 @@ onMounted(async () => {
         margin-inline-start: 0;
     }
 }
-</style>
+.header-right-mobile{display:flex;align-items:center;flex-shrink:0} </style>
