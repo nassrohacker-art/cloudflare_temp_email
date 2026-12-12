@@ -6,6 +6,7 @@ import router from './router'
 import i18n from './i18n'
 import '@fontsource/noto-sans-arabic/400.css'
 import '@fontsource/noto-sans-arabic/700.css'
+import './emailqu.css'
 
 const head = createHead()
 const app = createApp(App)
