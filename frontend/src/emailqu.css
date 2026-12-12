@@ -192,3 +192,152 @@ pre, code {
 .n-card.n-modal {
   border-radius: 16px !important;
 }
+
+/* ================= Mobile responsiveness (phones, < 768px) ================= */
+/* The app treats widths below 768px as mobile (see useIsMobile in
+   frontend/src/utils/composables.js). These rules make the header, tabs,
+   search bars and data tables fit a narrow phone screen without any
+   horizontal page overflow, while keeping the light EmailQu theme and the
+   blue primary colour. */
+@media (max-width: 767px) {
+  /* Never let the page itself scroll sideways on a phone. */
+  html,
+  body {
+    overflow-x: hidden;
+  }
+
+  /* Tighter page padding on phones. */
+  .center {
+    padding-inline: 8px;
+  }
+
+  /* ---- Tabs: the pill tab bar scrolls inside itself instead of pushing
+     the page wider; every tab stays fully tappable. ---- */
+  .n-tabs .n-tabs-nav,
+  .n-tabs .n-tabs-nav-scroll-wrapper {
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  .n-tabs .n-tabs-nav::-webkit-scrollbar,
+  .n-tabs .n-tabs-nav-scroll-wrapper::-webkit-scrollbar {
+    display: none;
+  }
+  .n-tabs .n-tabs-tab {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  /* ---- Data tables become stacked cards on phones. This overrides the
+     fixed min-widths (640-1000px) set on the tables, which used to push
+     the Action buttons off-screen. ---- */
+  .n-data-table {
+    min-width: 0 !important;
+  }
+  .n-data-table-wrapper {
+    overflow: visible !important;
+  }
+  .address-table-scroll {
+    overflow: visible !important;
+  }
+  .n-data-table-table {
+    display: block;
+    width: 100% !important;
+    table-layout: auto;
+  }
+  .n-data-table-table colgroup {
+    display: none;
+  }
+  .n-data-table-thead {
+    display: none;
+  }
+  .n-data-table-tbody {
+    display: block;
+    width: 100%;
+  }
+  .n-data-table-tr {
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+    background: var(--emailqu-card);
+    border: 1px solid var(--emailqu-border);
+    border-radius: 14px;
+    margin-bottom: 12px;
+    padding: 10px 12px;
+    box-shadow: var(--emailqu-shadow);
+  }
+  .n-data-table-td {
+    display: block;
+    width: 100%;
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: 5px 0;
+    border: 0 !important;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+  /* First cell (the address / item name) is the card heading. */
+  .n-data-table-td:first-child {
+    font-size: 15px;
+    font-weight: 650;
+  }
+  /* Action buttons: fully visible, wrapping, finger-sized. */
+  .n-data-table-td:last-child {
+    padding-top: 10px;
+    border-top: 1px dashed var(--emailqu-border) !important;
+  }
+  .n-data-table-td .n-button {
+    min-height: 40px;
+    margin: 2px 4px 2px 0;
+  }
+  .n-data-table-td .n-space {
+    flex-wrap: wrap;
+  }
+  /* Table pagination wraps instead of overflowing. */
+  .n-data-table__pagination {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+
+  /* ---- Search / query bars: the input takes the full row and the buttons
+     wrap below it instead of being cut off. ---- */
+  .n-input-group {
+    flex-wrap: wrap;
+  }
+  .n-input-group .n-input {
+    flex: 1 1 100%;
+    min-width: 0;
+  }
+  .n-input-group .n-button {
+    flex: 0 0 auto;
+    min-height: 40px;
+  }
+
+  /* ---- Modals and drawers must fit the phone screen. ---- */
+  .n-modal {
+    max-width: calc(100vw - 24px) !important;
+  }
+  .n-drawer {
+    max-width: 100vw;
+  }
+
+  /* ---- Inbox mobile toolbar rows wrap instead of overflowing. ---- */
+  .mail-mobile-toolbar {
+    flex-wrap: wrap;
+    row-gap: 8px;
+  }
+}
+
+/* Very small phones: smaller tab labels and card padding. */
+@media (max-width: 480px) {
+  .n-tabs .n-tabs-tab {
+    padding: 6px 10px;
+    font-size: 13px;
+  }
+  .n-data-table-tr {
+    padding: 8px 10px;
+  }
+}
