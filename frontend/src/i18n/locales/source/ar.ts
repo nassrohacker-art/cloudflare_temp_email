@@ -192,7 +192,7 @@ export const arMessages = {
   "views.Header.menu": "القائمة",
   "views.Header.ok": "موافق",
   "views.Header.status": "الحالة",
-  "views.Header.title": "Cloudflare Temp Email",
+  "views.Header.title": "Emails",
   "views.Header.userCenter": "مركز المستخدم",
   "views.user.BindAddress.logout": "تسجيل الخروج",
   "views.Admin.about": "حول",
