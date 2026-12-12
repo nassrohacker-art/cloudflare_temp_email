@@ -30,7 +30,8 @@ const fetchAddresData = async () => {
     })
   } catch (e) {
     message.error(e.message || "error");
-  };
+  }
+};
 const displayAddress = computed(() => {
   if (addressFilterOptions.value.length > 0) return addressFilterOptions.value[0].value;
   return userSettings.value.user_email;
