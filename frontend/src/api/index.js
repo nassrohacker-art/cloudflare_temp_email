@@ -240,7 +240,7 @@ const getUserSettings = async (message) => {
             }
         }
     } catch (error) {
-        if ((error?.message || "").includes("401")) { userJwt.value = ""; } else { message?.error(error.message || "error"); }
+        /* A stored token that cannot load user settings is stale: drop it silently instead of showing an error before the user logs in. */ userJwt.value = "";
     } finally {
         userSettings.value.fetched = true;
     }
