@@ -1,8 +1,8 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue';
-import { useScopedI18n } from '@/i18n/app'
-import { api } from '../../api'
-import { useGlobalState } from '../../store'
+import { useScopedI18n } from '@/i18n/app';
+import { api } from '../../api';
+import { useGlobalState } from '../../store';
 import MailBox from '../../components/MailBox.vue';
 
 const message = useMessage()
@@ -11,132 +11,123 @@ const { t } = useScopedI18n('views.user.UserMailBox')
 const mailBoxKey = ref("")
 const addressFilterOptions = ref([]);
 const displayAddressId = ref(0);
-const showCredential = ref(false);
-const mailboxCredential = ref("");
-
+const mailCount = ref(0);
 const fetchMailData = async (limit, offset) => {
-    return await api.fetch(`/user_api/mails` + `?limit=${limit}` + `&offset=${offset}`);
+  const res = await api.fetch(`/user_api/mails` + `?limit=${limit}` + `&offset=${offset}`);
+  if (res && typeof res.count === 'number') mailCount.value = res.count;
+  else if (Array.isArray(res?.results)) mailCount.value = res.results.length;
+  return res;
 };
 const fetchAddresData = async () => {
-    try {
-        const { results } = await api.fetch(`/user_api/bind_address?limit=100&offset=0`);
-        displayAddressId.value = results && results.length > 0 ? results[0].id : 0;
-        addressFilterOptions.value = results.map((item) => {
-            return {
-                label: item.name,
-                value: item.name
-            }
-        })
-    } catch (e) {
-        message.error(e.message || "error");
-    }
-};
+  try {
+    const { results } = await api.fetch(`/user_api/bind_address?limit=100&offset=0`);
+    displayAddressId.value = results && results.length > 0 ? results[0].id : 0;
+    addressFilterOptions.value = results.map((item) => {
+      return {
+        label: item.name,
+        value: item.name
+      }
+    })
+  } catch (e) {
+    message.error(e.message || "error");
+  };
 const displayAddress = computed(() => {
-    if (addressFilterOptions.value.length > 0) return addressFilterOptions.value[0].value;
-    return userSettings.value.user_email;
+  if (addressFilterOptions.value.length > 0) return addressFilterOptions.value[0].value;
+  return userSettings.value.user_email;
 });
-const copyAddress = async () => {
-    try {
-        await navigator.clipboard.writeText(displayAddress.value);
-        message.success('Copied');
-    } catch (e) {
-        message.error(e.message || 'copy failed');
-    }
+const copyAddress = () => {
+  if (displayAddress.value) {
+    navigator.clipboard.writeText(displayAddress.value);
+    message.success("Copied");
+  }
 };
-const revealCredential = async () => {
-    try {
-        if (displayAddressId.value) {
-            const res = await api.fetch(`/user_api/bind_address_jwt/${displayAddressId.value}`);
-            if (res && res.jwt) {
-                mailboxCredential.value = res.jwt;
-                showCredential.value = true;
-                return;
-            }
-        }
-        if (jwt.value) {
-            mailboxCredential.value = jwt.value;
-            showCredential.value = true;
-            return;
-        }
-        message.error('Credential not available');
-    } catch (e) {
-        message.error(e.message || 'error');
-    }
+const handleRefresh = () => {
+  mailBoxKey.value = `${displayAddressId.value}-${Date.now()}`;
 };
-const copyCredential = async () => {
-    try {
-        await navigator.clipboard.writeText(mailboxCredential.value);
-        message.success('Copied');
-    } catch (e) {
-        message.error(e.message || 'copy failed');
-    }
-};
-const deleteMail = async (curMailId) => {
-    await api.fetch(`/user_api/mails/${curMailId}`, { method: 'DELETE' });
+const deleteMail = async (mail) => {
+  try {
+    await api.deleteUserMail(mail.id);
+    message.success(t('deleteSuccess'));
+  } catch (e) {
+    message.error(t('deleteFail'));
+  }
 };
 onMounted(async () => {
-    await fetchAddresData();
+  await fetchAddresData();
 });
 </script>
 <template>
-    <div style="margin-top: 10px;">
-        <div class="user-mailbox-address" v-if="displayAddress">
-            <span class="user-mailbox-address-text">{{ displayAddress }}</span>
-            <n-button size="small" type="primary" @click="copyAddress">Copy</n-button>
-        </div>
-        <div class="user-mailbox-credential" v-if="displayAddress">
-            <n-button size="small" type="primary" tertiary @click="revealCredential">Credential</n-button>
-            <div v-if="showCredential && mailboxCredential" class="user-mailbox-credential-code">
-                <span class="user-mailbox-credential-text">{{ mailboxCredential }}</span>
-                <n-button size="small" type="primary" @click="copyCredential">Copy</n-button>
-            </div>
-            <div v-if="showCredential && mailboxCredential" class="user-mailbox-credential-hint">Paste this code into the Mailbox Credential tab to sign in again without your email and password.</div>
-        </div>
-        <div style="margin-top: 10px;">
-            <MailBox :key="mailBoxKey" :enableUserDeleteEmail="openSettings.enableUserDeleteEmail" :fetchMailData="fetchMailData" :deleteMail="deleteMail" :showFilterInput="false" :show-pagination="false" :show-refresh="false" />
-        </div>
+  <div class="user-mailbox">
+    <div class="user-mailbox-address" v-if="displayAddress">
+      <span class="user-mailbox-address-text">{{ displayAddress }}</span>
+      <n-button size="small" type="primary" @click="copyAddress">Copy</n-button>
     </div>
+    <div class="user-mailbox-header">
+      <div class="user-mailbox-title">
+        <span>Mail Box</span>
+        <span class="user-mailbox-count">{{ mailCount }}</span>
+      </div>
+      <n-button class="user-mailbox-refresh" size="small" @click="handleRefresh">Refresh</n-button>
+    </div>
+    <div class="user-mailbox-top">
+      <MailBox :key="mailBoxKey" :address="displayAddress" :address-filter-options="addressFilterOptions" :display-address-id="displayAddressId" :enable-user-delete-email="openSettings.enableUserDeleteEmail" :fetch-mail-data="fetchMailData" :delete-mail="deleteMail" :show-filter-input="false" :show-pagination="false" :show-refresh="false" />
+    </div>
+  </div>
 </template>
 <style scoped>
+.user-mailbox {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
 .user-mailbox-address {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    margin: 4px 0 10px 0;
-    text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 16px;
 }
-
 .user-mailbox-address-text {
-    font-size: 16px;
-    font-weight: 600;
-    word-break: break-all;
+  overflow-wrap: anywhere;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  line-clamp: 1;
+  -webkit-box-orient: vertical;
 }
-
-.user-mailbox-credential {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-    margin: 0 0 14px 0;
-    text-align: center;
+.user-mailbox-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 4px;
 }
-
-.user-mailbox-credential-code {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
+.user-mailbox-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 18px;
+  font-weight: 700;
 }
-
-.user-mailbox-credential-text {
-    font-size: 12px;
-    word-break: break-all;
+.user-mailbox-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 24px;
+  height: 24px;
+  padding: 0 7px;
+  border-radius: 12px;
+  background-color: #2080f0;
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 600;
 }
-
-.user-mailbox-credential-hint {
-    font-size: 12px;
-    color: #666;
-    max-width: 480px;
+.user-mailbox-refresh {
+  background-color: #ffffff !important;
+  color: #333639 !important;
+  border: 1px solid #d9d9d9 !important;
+}
+.user-mailbox-top {
+  margin-top: 8px;
 }
 </style>
