@@ -5,9 +5,9 @@ import { useHead } from '@unhead/vue'
 import { useRoute, useRouter, RouterLink } from 'vue-router'
 import { useIsMobile } from '../utils/composables'
 import {
-    DarkModeFilled, LightModeFilled, MenuFilled,
-    AdminPanelSettingsFilled, MonitorHeartFilled,
-    KeyboardArrowDownOutlined, OpenInNewOutlined
+  DarkModeFilled, LightModeFilled, MenuFilled,
+  AdminPanelSettingsFilled, MonitorHeartFilled,
+  KeyboardArrowDownOutlined, OpenInNewOutlined
 } from '@vicons/material'
 import { Envelope, GithubAlt, Language, User } from '@vicons/fa'
 import { useGlobalState } from '../store'
@@ -20,275 +20,295 @@ import { NButton, NIcon } from 'naive-ui'
 const message = useMessage()
 const notification = useNotification()
 const {
-    toggleDark, isDark, isTelegram, showAdminPage, showUserSystem,
-    showAuth, auth, loading, openSettings, preferredLocale, userSettings
+  toggleDark, isDark, isTelegram, showAdminPage, showUserSystem,
+  showAuth, auth, loading, openSettings, preferredLocale, userSettings
 } = useGlobalState()
 const route = useRoute()
 const router = useRouter()
 const isMobile = useIsMobile()
 const showMobileMenu = ref(false)
 const menuValue = computed(() => {
-    if (route.path.includes("user")) return "user";
-    if (route.path.includes("admin")) return "admin";
-    return "mailbox";
+  if (route.path.includes("user")) return "user";
+  if (route.path.includes("admin")) return "admin";
+  return "mailbox";
 })
 const { t } = useScopedI18n('views.Header')
-// The public menu keeps only the language selector, which is rendered
-// separately in the header and in the mobile drawer. All other menu
-// entries (Mailbox, User Center, Admin Console, theme, status) were removed.
-const menuOptions = computed(() => [])
-const localeOptions = computed(() =>
-    SUPPORTED_LOCALES.map((loc) => ({
-        label: getLocaleLabel(loc),
-        key: loc,
-        disabled: preferredLocale.value === loc,
-    }))
-)
-const currentLocaleLabel = computed(() => getLocaleLabel(preferredLocale.value))
-const showGithubForCurrentUser = computed(() => {
-    const allow = import.meta.env.VITE_ENABLE_GITHUB_LINK === 'true'
-    return allow && (userSettings.value?.role === 'admin' || showAdminPage.value)
+// The public menu keeps only the language selector and, when logged in, Logout.
+// The language list in the mobile drawer is rendered inline (an n-menu),
+// not as a teleported n-dropdown: a dropdown opened inside the drawer was
+// hidden behind the drawer while it was open and only became visible when
+// the drawer closed, leaving a language list lingering on the page.
+// Inline items live inside the drawer, so they show while it is open and
+// disappear with it, and the drawer contents are unmounted on close.
+const isLoggedIn = computed(() => Boolean(userSettings.value?.user_id))
+const menuOptions = computed(() => {
+  if (!isLoggedIn.value) return []
+  return [{ label: 'Logout', key: 'logout' }]
 })
-const openGithub = () => {
-    window.open('https://github.com/nassrohacker-art/cloudflare_temp_email', '_blank', 'noopener')
+const handleMenuSelect = async (key) => {
+  if (key === 'logout') {
+    showMobileMenu.value = false
+    try { await api.logout() } catch (e) { console.error(e) }
+    router.push(getRouterPathWithLang('/user/login'))
+    return
+  }
+  showMobileMenu.value = false
 }
+const localeOptions = computed(() => SUPPORTED_LOCALES.map(loc => ({
+  label: getLocaleLabel(loc),
+  key: loc,
+  disabled: preferredLocale.value === loc
+})))
+const currentLocaleLabel = computed(() => getLocaleLabel(preferredLocale.value || DEFAULT_LOCALE))
 const handleLocaleSelect = (key) => {
-    preferredLocale.value = key
-    router.push(replaceLocaleInFullPath(route.fullPath, key))
+  if (!isSupportedLocale(key)) return
+  const next = replaceLocaleInFullPath(route.fullPath, key)
+  router.replace(next)
 }
-useHead({
-    title: 'Emails',
-    meta: [
-        {
-            name: 'description',
-            content: 'Cloudflare Temp Email'
-        },
-    ],
+const handleMobileLocaleSelect = (key) => {
+  handleLocaleSelect(key)
+  showMobileMenu.value = false
+}
+const handleLocaleOption = (key, option) => {
+  if (option.disabled) return
+  handleLocaleSelect(key)
+}
+const localeDropdownOptions = localeOptions
+const authModel = ref({
+  email: "",
+  password: ""
 })
-const setTitle = () => {
-    document.title = 'Emails';
+const needAuth = computed(() => {
+  return showAuth.value && !auth.value
+})
+const showAuthModal = ref(false)
+const jwt = ref("")
+const turnstileRef = ref(null)
+const turnstileToken = ref("")
+const turnstileWidgetKey = ref(0)
+const onTurnstileVerified = (token) => {
+  turnstileToken.value = token
 }
-const logoClicks = ref(0)
-const showAdminLoginModal = ref(false)
-const adminPassword = ref('')
-const adminTurnstileToken = ref('')
-const handleAdminLogin = async () => {
-    try {
-        await api.fetch(`/admin/login`, {
-            method: 'POST',
-            body: { password: hashPassword(adminPassword.value), turnstileToken: adminTurnstileToken.value }
-        })
-        showAdminLoginModal.value = false
-        router.push(getRouterPathWithLang('/admin'))
-        message.success(t('loginSuccess'))
-    } catch (e) {
-        message.error(e.message || t('loginFailed'))
-    }
+const onTurnstileExpired = () => {
+  turnstileToken.value = ""
 }
-const logoClick = () => {
-    setTitle()
-    logoClicks.value++
-    if (logoClicks.value >= 6) {
-        logoClicks.value = 0
-        showAdminLoginModal.value = true
-    }
+const onTurnstileError = () => {
+  turnstileToken.value = ""
+}
+const onTurnstileUnsupported = () => {
+  turnstileToken.value = ""
+}
+const title = computed(() => {
+  return openSettings.value.title
+})
+useHead({
+  title: () => {
+    return openSettings.value.title
+  },
+  meta: [
+    {
+      name: 'description',
+      content: () => openSettings.value.title,
+    },
+  ],
+})
+const openInNewTab = (url) => {
+  window.open(url, '_blank', 'noopener,noreferrer')
+}
+const emailLogin = async () => {
+  const { email, password } = authModel.value
+  if (!email || !password) {
+    message.error(t('emailPasswordRequired'))
+    return
+  }
+  const res = await api.fetch(`/api/login`, {
+    method: 'POST',
+    body: JSON.stringify({
+      email: email, password: hashPassword(password),
+      cfToken: turnstileToken.value
+    })
+  }).catch((e) => {
+    message.error(e.message || 'login fail')
+    turnstileWidgetKey.value++
+  })
+  if (res && res.jwt) {
+    auth.value = res.jwt
+    localStorage.setItem('jwt', res.jwt)
+    message.success(t('loginSuccess'))
+    showAuthModal.value = false
+    location.reload()
+  }
+}
+const openGithub = () => {
+  window.open('https://github.com/dreamhunter2333/cloudflare_temp_email', '_blank')
+}
+const openAdminPage = () => {
+  router.push(getRouterPathWithLang('/admin'))
+}
+const openUserPage = () => {
+  router.push(getRouterPathWithLang('/user'))
 }
 onMounted(async () => {
-    setTitle()
+  if (showUserSystem.value) {
     try {
-        await api.getOpenSettings(message, notification)
-        // make sure user_id is fetched
-        if (showUserSystem.value) {
-            if (!userSettings.value.user_id) await api.getUserSettings(message)
-        }
-    } catch (e) {
-        console.error(e)
-    }
+      await api.getUserSettings(message, notification)
+    } catch (e) { console.error(e) }
+  }
 })
 </script>
-
 <template>
-    <n-layout-header class="header" bordered>
-        <div class="header-content">
-            <div class="header-left">
-                <n-page-header :on-back="['/', '/user'].includes(route.path.replace(/^\/[A-Za-z]{2,3}(-[A-Za-z]{2,4})?(\/|$)/, '/')) ? undefined : () => router.push(getRouterPathWithLang('/'))">
-                    <template #avatar>
-                        <div @click="logoClick">
-                            <svg class="header-logo" viewBox="0 0 48 48" width="40" height="40" role="img" aria-label="Emails logo">
-                                <defs>
-                                    <linearGradient id="emailsLogoGradient" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
-                                        <stop offset="0" stop-color="#3b82f6" />
-                                        <stop offset="1" stop-color="#1d4ed8" />
-                                    </linearGradient>
-                                </defs>
-                                <rect x="1" y="1" width="46" height="46" rx="12" fill="url(#emailsLogoGradient)" />
-                                <rect x="10" y="14" width="28" height="21" rx="3" fill="#ffffff" />
-                                <path d="M11.5 16 L24 21.5 L36.5 16" fill="none" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-                                <text x="24" y="32" text-anchor="middle" font-size="10.5" font-weight="700" fill="#2563eb" font-family="Arial, Helvetica, sans-serif">@</text>
-                            </svg>
-                        </div>
-                    </template>
-                    <template #title>
-                        <span @click="logoClick">Emails</span>
-                    </template>
-                </n-page-header>
+  <n-layout-header class="header" bordered>
+    <div class="header-inner">
+      <div class="header-left">
+        <n-button v-if="isMobile" quaternary circle @click="showMobileMenu = true" aria-label="Menu">
+          <template #icon>
+            <n-icon>
+              <MenuFilled />
+            </n-icon>
+          </template>
+        </n-button>
+        <router-link :to="getRouterPathWithLang('/')" class="header-logo">
+          <n-icon class="header-logo-icon" :component="Envelope" />
+          <span class="header-logo-text">{{ title }}</span>
+        </router-link>
+      </div>
+      <div class="header-right" v-if="!isMobile">
+        <n-menu v-model:value="menuValue" mode="horizontal" :options="menuOptions" @update:value="handleMenuSelect" />
+        <n-button v-if="showUserSystem" quaternary circle @click="openUserPage" :title="t('userCenter')">
+          <template #icon>
+            <n-icon>
+              <User />
+            </n-icon>
+          </template>
+        </n-button>
+        <n-button v-if="showAdminPage" quaternary circle @click="openAdminPage" :title="t('adminConsole')">
+          <template #icon>
+            <n-icon>
+              <AdminPanelSettingsFilled />
+            </n-icon>
+          </template>
+        </n-button>
+        <n-button quaternary circle @click="toggleDark" :title="isDark ? t('light') : t('dark')">
+          <template #icon>
+            <n-icon>
+              <LightModeFilled v-if="isDark" />
+              <DarkModeFilled v-else />
+            </n-icon>
+          </template>
+        </n-button>
+        <n-dropdown trigger="hover" placement="bottom-end" :options="localeDropdownOptions" @select="handleLocaleOption">
+          <n-button quaternary>
+            <template #icon>
+              <n-icon>
+                <Language />
+              </n-icon>
+            </template>
+            {{ currentLocaleLabel }}
+            <n-icon size="14">
+              <KeyboardArrowDownOutlined />
+            </n-icon>
+          </n-button>
+        </n-dropdown>
+      </div>
+    </div>
+  </n-layout-header>
+  <n-drawer v-model:show="showMobileMenu" :width="220" placement="right">
+    <n-drawer-content :title="t('menu')" closable>
+      <div v-if="showMobileMenu">
+        <n-menu v-model:value="menuValue" :options="menuOptions" @update:value="handleMenuSelect" />
+        <div class="mobile-menu-actions">
+          <div class="mobile-menu-language">
+            <div class="mobile-menu-language-title">
+              <n-icon><Language /></n-icon>
+              <span>{{ currentLocaleLabel }}</span>
             </div>
-            <div class="header-right" v-if="!isMobile">
-                <n-menu v-model:value="menuValue" mode="horizontal" :options="menuOptions" responsive />
-                <div class="header-extra">
-                    <n-dropdown trigger="hover" placement="bottom-end" :options="localeOptions" @select="handleLocaleSelect">
-                        <n-button quaternary circle class="header-action-btn">
-                            <template #icon>
-                                <n-icon>
-                                    <Language />
-                                </n-icon>
-                            </template>
-                        </n-button>
-                    </n-dropdown>
-                    <n-button quaternary circle class="header-action-btn" @click="openGithub" v-if="showGithubForCurrentUser">
-                        <template #icon>
-                            <n-icon>
-                                <GithubAlt />
-                            </n-icon>
-                        </template>
-                    </n-button>
-                </div>
-            </div>
-            <div class="header-right-mobile" v-else>
-                <n-button quaternary @click="showMobileMenu = true">
-                    {{ t('menu') }}
-                    <template #icon>
-                        <n-icon>
-                            <MenuFilled />
-                        </n-icon>
-                    </template>
-                </n-button>
-            </div>
+            <n-menu :value="preferredLocale" :options="localeOptions" @update:value="handleMobileLocaleSelect" />
+          </div>
+          <n-button v-if="showAdminPage" quaternary block @click="openGithub">
+            <template #icon>
+              <n-icon>
+                <GithubAlt />
+              </n-icon>
+            </template>
+            Github
+          </n-button>
         </div>
-    </n-layout-header>
-    <n-drawer v-model:show="showMobileMenu" :width="280" placement="right" class="mobile-menu-drawer">
-        <n-drawer-content :title="t('menu')" closable>
-            <n-menu v-model:value="menuValue" :options="menuOptions" @update:value="showMobileMenu = false" />
-            <div class="mobile-menu-actions">
-                <n-dropdown trigger="click" placement="bottom-end" :options="localeOptions" @select="(key) => { handleLocaleSelect(key); showMobileMenu = false }">
-                    <n-button quaternary block class="mobile-menu-action-btn">
-                        <template #icon>
-                            <n-icon>
-                                <Language />
-                            </n-icon>
-                        </template>
-                        {{ currentLocaleLabel }}
-                    </n-button>
-                </n-dropdown>
-                <n-button quaternary block class="mobile-menu-action-btn" @click="openGithub" v-if="showGithubForCurrentUser">
-                    <template #icon>
-                        <n-icon>
-                            <GithubAlt />
-                        </n-icon>
-                    </template>
-                    Github
-                </n-button>
-            </div>
-        </n-drawer-content>
-    </n-drawer>
-    <n-modal v-model:show="showAdminLoginModal" preset="dialog" :title="t('adminLogin')" :show-icon="false">
-        <n-form @submit.prevent="handleAdminLogin">
-            <n-form-item :label="t('password')" required>
-                <n-input type="password" v-model:value="adminPassword" show-password-on="click" :placeholder="t('passwordPlaceholder')" />
-            </n-form-item>
-            <Turnstile v-model="adminTurnstileToken" v-if="openSettings.enableTurnstile" />
-            <n-button type="primary" block @click="handleAdminLogin" :loading="loading">{{ t('login') }}</n-button>
-        </n-form>
-    </n-modal>
-    <n-modal v-model:show="showAuth" preset="dialog" :show-icon="false">
-        <template #header>
-            <div style="font-size: 20px; font-weight: bold;">{{ t('authTitle') }}</div>
-        </template>
-        <div class="modal-content">
-            {{ auth.message }}
-        </div>
-        <template #action>
-            <n-space justify="end">
-                <n-button @click="showAuth = false">{{ t('cancel') }}</n-button>
-                <n-button type="primary" @click="() => { auth.onConfirm(); showAuth = false }">
-                    {{ t('confirm') }}
-                </n-button>
-            </n-space>
-        </template>
-    </n-modal>
+      </div>
+    </n-drawer-content>
+  </n-drawer>
+  <n-modal v-model:show="showAuthModal" preset="dialog" :title="t('login')" :show-icon="false">
+    <n-form>
+      <n-form-item :label="t('email')">
+        <n-input v-model:value="authModel.email" />
+      </n-form-item>
+      <n-form-item :label="t('password')">
+        <n-input type="password" v-model:value="authModel.password" show-password-on="mousedown" />
+      </n-form-item>
+      <n-form-item v-if="openSettings.enableTurnstile">
+        <Turnstile :key="turnstileWidgetKey" ref="turnstileRef" @verified="onTurnstileVerified" @expired="onTurnstileExpired" @error="onTurnstileError" @unsupported="onTurnstileUnsupported" />
+      </n-form-item>
+      <n-button type="primary" block @click="emailLogin">{{ t('login') }}</n-button>
+    </n-form>
+  </n-modal>
 </template>
-
 <style scoped>
 .header {
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    background-color: var(--n-color);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+  background: var(--n-color);
 }
-
-.header-content {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 0 20px;
-    height: 60px;
+.header-inner {
+  max-width: 1280px;
+  margin: 0 auto;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  gap: 8px;
 }
-
 .header-left {
-    display: flex;
-    align-items: center;
-    flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
 }
-
 .header-logo {
-    display: block;
-    width: 40px;
-    height: 40px;
-    margin-inline-start: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  text-decoration: none;
+  color: inherit;
+  min-width: 0;
 }
-
+.header-logo-icon {
+  font-size: 20px;
+  flex-shrink: 0;
+}
+.header-logo-text {
+  font-size: 18px;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
 .header-right {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    flex: 1;
-    min-width: 0;
-    justify-content: flex-end;
+  display: flex;
+  align-items: center;
+  gap: 2px;
 }
-
-.header-extra {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    flex-shrink: 0;
-}
-
-.header-action-btn {
-    flex-shrink: 0;
-}
-
 .mobile-menu-actions {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    margin-top: 16px;
-    padding-top: 16px;
-    border-top: 1px solid var(--n-border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
 }
-
-.mobile-menu-action-btn {
-    justify-content: flex-start;
+.mobile-menu-language-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 600;
+  padding: 4px 0 2px;
 }
-
-@media (max-width: 768px) {
-    .header-content {
-        padding: 0 12px;
-    }
-
-    .header-logo {
-        margin-inline-start: 0;
-    }
-}
-.header-right-mobile{display:flex;align-items:center;flex-shrink:0} </style>
+</style>
