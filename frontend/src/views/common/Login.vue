@@ -2,7 +2,7 @@
 import { ref, onMounted, computed, watch } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 import { useRouter } from 'vue-router'
-import { NewLabelOutlined, EmailOutlined, RedeemOutlined } from '@vicons/material'
+ 
 
 import AdminContact from '../common/AdminContact.vue'
 import Turnstile from '../../components/Turnstile.vue'
@@ -319,13 +319,13 @@ onMounted(async () => {
 
                     <n-button @click="login" :loading="loading" type="primary" block secondary strong>
                         <template #icon>
-                            <n-icon :component="EmailOutlined" />
+                            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3" /><path d="M3.5 7.5 12 13l8.5-5.5" /></svg>
                         </template>
                         {{ loginAndBindTag }}
                     </n-button>
                     <n-button v-if="showNewAddressTab" @click="tabValue = 'register'" block secondary strong>
                         <template #icon>
-                            <n-icon :component="NewLabelOutlined" />
+                            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3" /><path d="M3.5 7.5 12 13l8.5-5.5" /><path d="M19 14v5M16.5 16.5h5" /></svg>
                         </template>
                         {{ t('getNewEmail') }}
                     </n-button>
@@ -334,7 +334,7 @@ onMounted(async () => {
                         <n-text type="info" class="redeem-entry-tip">{{ t('redeemEntryTip') }}</n-text>
                         <n-button data-testid="redeem-entry" block secondary strong @click="openRedeemPage">
                             <template #icon>
-                                <n-icon :component="RedeemOutlined" />
+                                <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 6v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-6Z" /><path d="M13 5v2M13 11v2M13 17v2" /></svg>
                             </template>
                             {{ t('useRedeemCode') }}
                         </n-button>
@@ -397,7 +397,7 @@ onMounted(async () => {
                         <n-button type="primary" block secondary strong @click="newEmail" :loading="loading"
                             :disabled="(subdomainMode === 'custom' && !customSubdomain.trim()) || (expiryEnabled && expiryMode === 'custom' && !expiresAt)">
                             <template #icon>
-                                <n-icon :component="NewLabelOutlined" />
+                                <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3" /><path d="M3.5 7.5 12 13l8.5-5.5" /><path d="M19 14v5M16.5 16.5h5" /></svg>
                             </template>
                             {{ t('getNewEmail') }}
                         </n-button>
@@ -407,7 +407,7 @@ onMounted(async () => {
                             <n-button data-testid="redeem-entry-register" block secondary strong
                                 @click="openRedeemPage">
                                 <template #icon>
-                                    <n-icon :component="RedeemOutlined" />
+                                    <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 6v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-6Z" /><path d="M13 5v2M13 11v2M13 17v2" /></svg>
                                 </template>
                                 {{ t('useRedeemCode') }}
                             </n-button>
@@ -461,4 +461,4 @@ onMounted(async () => {
 .n-form {
     text-align: start;
 }
-</style>
+.btn-icon{width:18px;height:18px;flex-shrink:0} </style>
