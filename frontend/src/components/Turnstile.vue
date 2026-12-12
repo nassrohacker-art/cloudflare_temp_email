@@ -81,7 +81,7 @@ watch([isDark, locale, () => openSettings.value.cfTurnstileSiteKey], rerenderTur
 </template>
 
 <style scoped>
-.center { width: 100%; max-width: 100%; overflow: hidden;
+.center { width: 100%; max-width: 300px; margin: 0 auto; overflow: hidden;
     display: flex;
 }
 
