@@ -1,25 +1,23 @@
 <script setup>
 import { useMessage } from 'naive-ui'
-import { onMounted, ref } from "vue";
+import { onMounted, ref } from "vue";import { useRouter } from 'vue-router';
 import { useScopedI18n } from '@/i18n/app'
-import { KeyFilled } from '@vicons/material'
 
 import { api } from '../../api';
 import { useGlobalState } from '../../store'
-import { hashPassword } from '../../utils';
-import { startAuthentication } from '@simplewebauthn/browser';
+import { getRouterPathWithLang, hashPassword } from '../../utils';
 
 import Turnstile from '../../components/Turnstile.vue';
 
 const {
-    userJwt, userOpenSettings, openSettings,
+    userJwt, userOpenSettings, openSettings, jwt, userTab,
     userOauth2SessionState, userOauth2SessionClientID
 } = useGlobalState()
 const message = useMessage();
 
 const { t } = useScopedI18n('views.user.UserLogin')
 
-const tabValue = ref("signin");
+const tabValue = ref("signin"); const router = useRouter(); const mailboxCredential = ref(''); const openMailboxWithCredential = () => { const credential = mailboxCredential.value.trim(); if (!credential) { message.error('Please paste your mailbox access credential'); return; } jwt.value = credential; router.push(getRouterPathWithLang('/')); };
 const showModal = ref(false);
 const user = ref({
     email: "",
@@ -48,7 +46,7 @@ const emailLogin = async () => {
                 cf_token: loginCfToken.value
             })
         });
-        userJwt.value = res.jwt;
+        userJwt.value = res.jwt; userTab.value = 'user_mail_box';
         location.reload();
     } catch (error) {
         message.error(error.message || "login failed");
@@ -134,32 +132,6 @@ const emailSignup = async () => {
     }
 };
 
-const passkeyLogin = async () => {
-    try {
-        const options = await api.fetch(`/user_api/passkey/authenticate_request`, {
-            method: 'POST',
-            body: JSON.stringify({
-                domain: location.hostname,
-            })
-        })
-        const credential = await startAuthentication({ optionsJSON: options })
-
-        // Send the result to the server and return the promise.
-        const res = await api.fetch(`/user_api/passkey/authenticate_response`, {
-            method: 'POST',
-            body: JSON.stringify({
-                origin: location.origin,
-                domain: location.hostname,
-                credential
-            })
-        })
-        userJwt.value = res.jwt;
-        location.reload();
-    } catch (e) {
-        console.error(e)
-        message.error(e.message)
-    }
-};
 
 const oauth2Login = async (clientID) => {
     try {
@@ -197,13 +169,6 @@ onMounted(async () => {
                     <n-button @click="showModal = true" type="info" quaternary size="tiny">
                         {{ t('forgotPassword') }}
                     </n-button>
-                    <n-divider />
-                    <n-button @click="passkeyLogin" type="primary" block secondary strong>
-                        <template #icon>
-                            <n-icon :component="KeyFilled" />
-                        </template>
-                        {{ t('loginWithPasskey') }}
-                    </n-button>
                     <n-button @click="oauth2Login(item.clientID)" v-for="item in userOpenSettings.oauth2ClientIDs"
                         :key="item.clientID" block secondary strong>
                         <template #icon v-if="item.icon">
@@ -213,7 +178,7 @@ onMounted(async () => {
                     </n-button>
                 </n-form>
             </n-tab-pane>
-            <n-tab-pane v-if="userOpenSettings.enable" name="signup" :tab="t('register')">
+            <n-tab-pane name="credential" tab="Mailbox Credential"><n-form><p style="margin: 0 0 10px 0;">Paste your mailbox access credential to open the mailbox without signing in to an account.</p><n-form-item-row label="Mailbox credential"><n-input type="textarea" v-model:value="mailboxCredential" placeholder="Paste your mailbox access credential here" :autosize="{ minRows: 3, maxRows: 6 }" /></n-form-item-row><n-button type="primary" block secondary strong @click="openMailboxWithCredential">Open Mailbox</n-button></n-form></n-tab-pane><n-tab-pane v-if="userOpenSettings.enable" name="signup" :tab="t('register')">
                 <n-form>
                     <n-form-item-row :label="t('email')" required>
                         <n-input v-model:value="user.email" />
