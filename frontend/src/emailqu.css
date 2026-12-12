@@ -67,21 +67,36 @@ a {
   color: var(--emailqu-blue);
 }
 
+/* Buttons: rounded 12px, bold. Solid primary = blue bg, white text.
+   Ghost primary buttons keep blue text on a white/transparent bg,
+   so their labels stay readable. */
 .n-button {
   border-radius: 12px !important;
   font-weight: 600;
 }
-.n-button--primary-type {
+.n-button--primary-type:not(.n-button--ghost):not(.n-button--tertiary-type) {
   background-color: var(--emailqu-blue) !important;
   border-color: var(--emailqu-blue) !important;
+  color: #ffffff !important;
 }
-.n-button--primary-type:hover {
+.n-button--primary-type:not(.n-button--ghost):not(.n-button--tertiary-type):hover {
   background-color: var(--emailqu-blue-hover) !important;
   border-color: var(--emailqu-blue-hover) !important;
+  color: #ffffff !important;
 }
-.n-button--primary-type:active {
+.n-button--primary-type:not(.n-button--ghost):not(.n-button--tertiary-type):active {
   background-color: var(--emailqu-blue-pressed) !important;
   border-color: var(--emailqu-blue-pressed) !important;
+  color: #ffffff !important;
+}
+.n-button--primary-type.n-button--ghost {
+  background: #ffffff !important;
+  border-color: var(--emailqu-blue) !important;
+  color: var(--emailqu-blue) !important;
+}
+.n-button--primary-type.n-button--ghost:hover {
+  background: var(--emailqu-blue-soft) !important;
+  color: var(--emailqu-blue) !important;
 }
 .n-button--default-type {
   background: #ffffff !important;
@@ -94,6 +109,7 @@ a {
   color: var(--emailqu-blue) !important;
 }
 
+/* Email address box: pale blue-grey, rounded, bold address */
 .n-input {
   background: #f1f5f9 !important;
   border: 1px solid transparent !important;
@@ -115,7 +131,15 @@ a {
   border-top-left-radius: 0 !important;
   border-bottom-left-radius: 0 !important;
 }
+.n-base-selection {
+  background: #f1f5f9 !important;
+  border-radius: 12px !important;
+}
+.n-base-selection .n-base-selection-label {
+  background: transparent !important;
+}
 
+/* Segmented tabs, like EmailQu's pill tab bar */
 .n-tabs .n-tabs-nav {
   background: #e8edf3;
   border-radius: 12px;
@@ -137,6 +161,7 @@ a {
   display: none !important;
 }
 
+/* Inbox list: white rows on the light page */
 .n-list {
   background: transparent !important;
 }
