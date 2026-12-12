@@ -46,7 +46,7 @@ const emailLogin = async () => {
                 cf_token: loginCfToken.value
             })
         });
-        userJwt.value = res.jwt; userTab.value = 'user_mail_box';
+        userJwt.value = res.jwt; userTab.value = 'user_mail_box_tab';
         location.reload();
     } catch (error) {
         message.error(error.message || "login failed");
