@@ -5,8 +5,8 @@ import { useGlobalState } from '../store'
 import DOMPurify from 'dompurify'
 const { openSettings } = useGlobalState()
 const { t } = useScopedI18n('views.Footer')
-// The site is now called Monsters, not Dream Hunter. The worker may still
-// return the old copyright value, so map it here as well as in the store.
+// The site is now called Monsters. The worker may still return the old
+// copyright value, so map that old value to Monsters here.
 const copyrightName = computed(() => openSettings.value.copyright === 'Dream Hunter' ? 'Monsters' : openSettings.value.copyright)
 </script>
 <template>
