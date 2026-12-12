@@ -150,6 +150,9 @@ const getOpenSettings = async (message, notification) => {
             smtpImapProxyConfig: res["smtpImapProxyConfig"] || openSettings.value.smtpImapProxyConfig,
             statusUrl: res["statusUrl"] || "",
             enableGlobalTurnstileCheck: res["enableGlobalTurnstileCheck"] || false,
+                enableUserSystem: res["disableUserSystem"] !== true,
+                enableTurnstile: res["enableGlobalTurnstileCheck"] === true,
+            
         });
         if (openSettings.value.needAuth) {
             showAuth.value = true;
