@@ -192,7 +192,7 @@ export const itMessages = {
   "views.Header.menu": "Menu",
   "views.Header.ok": "Ok.",
   "views.Header.status": "Stato",
-  "views.Header.title": "Cloudflare Temp Email",
+  "views.Header.title": "Emails",
   "views.Header.userCenter": "Centro utenti",
   "views.user.BindAddress.logout": "Logout",
   "views.Admin.about": "A proposito di",
