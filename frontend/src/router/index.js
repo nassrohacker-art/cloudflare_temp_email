@@ -93,7 +93,7 @@ router.beforeEach((to, from, next) => {
         return next(replaceLocaleInFullPath(to.fullPath, DEFAULT_LOCALE))
     }
 
-    next()
+if (typeof to.params.lang === 'string' && to.params.lang && !resolveSupportedLocale(to.params.lang) && /^[A-Za-z]{2,3}(-[A-Za-z]{2,4})?$/.test(to.params.lang)) { return next({ path: '/' + to.path.split('/').slice(2).join('/'), query: to.query, hash: to.hash, replace: true }) } next()
 });
 
 export default router
