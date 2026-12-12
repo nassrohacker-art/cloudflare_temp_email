@@ -1,6 +1,6 @@
 <script setup>
 import { useMessage } from 'naive-ui'
-import { onMounted, ref } from "vue";import { useRouter } from 'vue-router';
+import { computed, onMounted, ref, watch } from "vue";import { useRouter } from 'vue-router';
 import { useScopedI18n } from '@/i18n/app'
 
 import { api } from '../../api';
@@ -24,7 +24,7 @@ const user = ref({
     password: "",
     code: ""
 });
-const signupCfToken = ref("")
+const signupCfToken = ref(""); const signupName = computed({ get: () => user.value.email.split("@")[0], set: (v) => { user.value.email = v.trim().toLowerCase().split("@")[0] ? v.trim().toLowerCase().split("@")[0] + "@email2pas.cv" : ""; } }); const signupCredential = ref(""); watch(() => user.value.email, (v) => { if (tabValue.value === 'signup') { const n = (v || '').trim().toLowerCase().split('@')[0]; if (n && !v.includes('@')) user.value.email = n + '@email2pas.cv'; } });; const showSignupCredential = () => { if (jwt.value) { signupCredential.value = jwt.value; } else { message.info("Sign in and open your mailbox first, then your mailbox credential will be shown here."); } };
 const resetCfToken = ref("")
 const loginCfToken = ref("")
 const signupTurnstileRef = ref(null)
@@ -262,4 +262,4 @@ onMounted(async () => {
     width: 100%;
     height: 100%;
 }
-.auth-tabs{width:100%} .auth-tabs :deep(.n-tabs-nav){display:none} .auth-tabs :deep(.n-tabs-wrapper){width:100%} .auth-tabs :deep(.n-tabs-tab){flex:1 1 0!important;min-width:0!important;padding:8px 2px!important;white-space:normal!important;text-align:center;line-height:1.3;font-size:14px;color:#334155} .auth-tabs :deep(.n-tabs-tab--active){color:#fff!important} .auth-tab-row{display:flex;gap:12px;width:100%;margin-bottom:16px} .auth-tab-btn{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;padding:11px 6px;border-radius:999px;border:1px solid #e2e8f0;background:#f8fafc;color:#334155;font-size:14px;font-weight:600;line-height:1.25;cursor:pointer;white-space:normal;text-align:center} .auth-tab-btn svg{width:18px;height:18px;flex-shrink:0} .auth-tab-btn.active{background:#2563eb;border-color:#2563eb;color:#fff} </style>
+.auth-tabs{width:100%} .auth-tabs :deep(.n-tabs-nav){display:none} .auth-tabs :deep(.n-tabs-wrapper){width:100%} .auth-tabs :deep(.n-tabs-tab){flex:1 1 0!important;min-width:0!important;padding:8px 2px!important;white-space:nowrap!important;text-align:center;line-height:1.3;font-size:14px;color:#334155} .auth-tabs :deep(.n-tabs-tab--active){color:#fff!important} .auth-tab-row{display:flex;gap:12px;width:100%;margin-bottom:16px} .auth-tab-btn{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;padding:11px 6px;border-radius:999px;border:1px solid #e2e8f0;background:#f8fafc;color:#334155;font-size:14px;font-weight:600;line-height:1.25;cursor:pointer;white-space:nowrap;text-align:center} .auth-tab-btn svg{width:18px;height:18px;flex-shrink:0} .auth-tab-btn.active{background:#2563eb;border-color:#2563eb;color:#fff} @media (max-width:480px){.auth-tab-row{gap:6px}.auth-tab-btn{font-size:11px!important;padding:8px 3px!important;gap:3px}.auth-tab-btn svg{width:14px!important;height:14px!important}}</style>
