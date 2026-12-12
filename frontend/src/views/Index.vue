@@ -19,7 +19,7 @@ import Attachment from './index/Attachment.vue';
 import About from './common/About.vue';
 import SimpleIndex from './index/SimpleIndex.vue';
 
-const { loading, settings, openSettings, indexTab, globalTabplacement, useSimpleIndex, inboxShowTotal } = useGlobalState()
+const { loading, settings, openSettings, indexTab, globalTabplacement, useSimpleIndex, inboxShowTotal, userJwt } = useGlobalState()
 const message = useMessage()
 const route = useRoute()
 const isMobile = useIsMobile()
@@ -109,12 +109,12 @@ onMounted(() => {
 
 <template>
   <div>
-    <div v-if="useSimpleIndex">
+    <div v-if="useSimpleIndex && userJwt">
       <SimpleIndex :key="Number(inboxShowTotal)" />
     </div>
     <div v-else>
       <AddressBar />
-      <n-tabs v-if="settings.address" type="card" v-model:value="indexTab" :placement="globalTabplacement">
+      <n-tabs v-if="settings.address && userJwt" type="card" v-model:value="indexTab" :placement="globalTabplacement">
         <template #prefix v-if="!isMobile">
           <n-button @click="useSimpleIndex = true" tertiary size="small">
             <template #icon>
