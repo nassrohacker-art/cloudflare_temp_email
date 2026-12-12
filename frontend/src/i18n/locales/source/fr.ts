@@ -192,7 +192,7 @@ export const frMessages = {
   "views.Header.menu": "Menu",
   "views.Header.ok": "Très bien.",
   "views.Header.status": "État",
-  "views.Header.title": "Cloudflare Temp Email",
+  "views.Header.title": "Emails",
   "views.Header.userCenter": "Centre d'utilisation",
   "views.user.BindAddress.logout": "Déconnexion",
   "views.Admin.about": "À propos",
