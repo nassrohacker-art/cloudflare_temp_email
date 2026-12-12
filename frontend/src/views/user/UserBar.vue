@@ -1,6 +1,6 @@
 <script setup>
 import { onMounted } from 'vue'
-import { useScopedI18n } from '@/i18n/app'
+ 
 import { useRouter } from 'vue-router'
 import { useGlobalState } from '../../store'
 import { api } from '../../api'
@@ -13,8 +13,8 @@ const {
     userJwt,
     userOpenSettings
 } = useGlobalState()
-const { t } = useScopedI18n('views.user.UserBar')
-onMounted(async () => {
+ 
+const clearExpiredStoredToken = () => { const token = userJwt.value; if (!token) return; try { const base64 = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/"); const payload = JSON.parse(atob(base64.padEnd(base64.length + (4 - base64.length % 4) % 4, "="))); if (payload.exp && payload.exp * 1000 <= Date.now()) userJwt.value = ""; } catch { /* not a decodable JWT: leave it for the server to reject */ } }; onMounted(async () => { clearExpiredStoredToken();
     await api.getUserOpenSettings(message);
     // make sure user_id is fetched
     if (!userSettings.value.user_id) await api.getUserSettings(message);
@@ -28,9 +28,9 @@ onMounted(async () => {
         <div v-else-if="userSettings.user_email"></div>
         <div v-else class="center">
             <n-card :bordered="false" embedded style="max-width: 600px;">
-                <n-alert v-if="userJwt" type="warning" :show-icon="false" :bordered="false" closable>
-                    <span>{{ t('fetchUserSettingsError') }}</span>
-                </n-alert>
+                 
+                     
+                 
                 <UserLogin />
             </n-card>
         </div>
