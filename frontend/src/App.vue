@@ -17,7 +17,7 @@ import { DEFAULT_LOCALE, isSupportedLocale } from './i18n/utils'
 import { APP_CONFIG } from './config'
 
 const {
-  isDark, loading, useSideMargin, telegramApp, isTelegram
+  openSettings, isDark, loading, useSideMargin, telegramApp, isTelegram
 } = useGlobalState()
 const adClient = APP_CONFIG.GOOGLE_AD_CLIENT;
 const adSlot = APP_CONFIG.GOOGLE_AD_SLOT;
@@ -51,6 +51,8 @@ if (showAd.value) {
 
 onMounted(async () => {
   try {
+    // Load open settings first: showUserSystem needs it.
+      if (!openSettings.value.fetched) await api.getOpenSettings();
     await api.getUserSettings();
   } catch (error) {
     console.error(error);
