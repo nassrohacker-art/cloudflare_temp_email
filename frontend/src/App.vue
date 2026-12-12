@@ -153,7 +153,7 @@ html:lang(ar) body {
     --n-font-size: 16px !important;
   }
 }
-</style>
+.n-pagination, .n-pagination .n-pagination-prefix, .n-pagination .n-pagination-suffix { white-space: nowrap; } </style>
 
 <style scoped>
 .side {
@@ -176,4 +176,4 @@ html:lang(ar) body {
 .n-space {
   height: 100%;
 }
-</style>
+.n-pagination, .n-pagination .n-pagination-prefix, .n-pagination .n-pagination-suffix { white-space: nowrap; } </style>
