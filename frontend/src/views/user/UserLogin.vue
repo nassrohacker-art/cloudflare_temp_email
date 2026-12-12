@@ -152,7 +152,7 @@ onMounted(async () => {
 
 <template>
     <div class="center">
-        <n-tabs v-model:value="tabValue" size="small" type="segment" v-if="userOpenSettings.fetched" justify-content="space-evenly" class="auth-tabs">
+        <div class="auth-tab-row" v-if="userOpenSettings.fetched"><button type="button" class="auth-tab-btn" :class="{ active: tabValue === 'signin' }" @click="tabValue = 'signin'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg><span>{{ t('login') }}</span></button><button type="button" class="auth-tab-btn" :class="{ active: tabValue === 'credential' }" @click="tabValue = 'credential'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3.5 7.5 12 13l8.5-5.5"/></svg><span>Mailbox Credential</span></button><button type="button" v-if="userOpenSettings.enable" class="auth-tab-btn" :class="{ active: tabValue === 'signup' }" @click="tabValue = 'signup'"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="8" r="4"/><path d="M2.5 21c0-3.6 3.4-6 7.5-6 1.5 0 2.9.3 4 1"/><path d="M18 8v6M15 11h6"/></svg><span>{{ t('register') }}</span></button></div><n-tabs v-model:value="tabValue" size="small" type="segment" v-if="userOpenSettings.fetched" justify-content="space-evenly" class="auth-tabs">
             <n-tab-pane name="signin" :tab="t('login')">
                 <n-form>
                     <n-form-item-row :label="t('email')" required>
@@ -242,7 +242,7 @@ onMounted(async () => {
 .center {
     display: flex;
     text-align: center;
-    place-items: center;
+    place-items: center; flex-direction: column;
     justify-content: center;
 }
 
@@ -262,4 +262,4 @@ onMounted(async () => {
     width: 100%;
     height: 100%;
 }
-.auth-tabs{width:100%} .auth-tabs :deep(.n-tabs-nav){width:100%} .auth-tabs :deep(.n-tabs-wrapper){width:100%} .auth-tabs :deep(.n-tabs-tab){flex:1 1 0!important;min-width:0!important;padding:8px 2px!important;white-space:normal!important;text-align:center;line-height:1.3;font-size:14px;color:#334155} .auth-tabs :deep(.n-tabs-tab--active){color:#fff!important} </style>
+.auth-tabs{width:100%} .auth-tabs :deep(.n-tabs-nav){display:none} .auth-tabs :deep(.n-tabs-wrapper){width:100%} .auth-tabs :deep(.n-tabs-tab){flex:1 1 0!important;min-width:0!important;padding:8px 2px!important;white-space:normal!important;text-align:center;line-height:1.3;font-size:14px;color:#334155} .auth-tabs :deep(.n-tabs-tab--active){color:#fff!important} .auth-tab-row{display:flex;gap:12px;width:100%;margin-bottom:16px} .auth-tab-btn{flex:1 1 0;min-width:0;display:flex;align-items:center;justify-content:center;gap:6px;padding:11px 6px;border-radius:999px;border:1px solid #e2e8f0;background:#f8fafc;color:#334155;font-size:14px;font-weight:600;line-height:1.25;cursor:pointer;white-space:normal;text-align:center} .auth-tab-btn svg{width:18px;height:18px;flex-shrink:0} .auth-tab-btn.active{background:#2563eb;border-color:#2563eb;color:#fff} </style>
