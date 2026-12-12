@@ -67,7 +67,7 @@ const columns = [
         title: t('actions'),
         key: 'actions',
         render(row: any) {
-            return h('div', [
+            return h('div', { style: 'display: flex; flex-wrap: wrap; gap: 8px;' }, [
                 (!openSettings.value.addressPasswordLoginOnly || row.loginMethod === 'passwordLogin') ? h(NPopconfirm,
                     {
                         onPositiveClick: () => {
