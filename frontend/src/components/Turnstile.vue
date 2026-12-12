@@ -73,11 +73,8 @@ watch([isDark, locale, () => openSettings.value.cfTurnstileSiteKey], rerenderTur
             <n-form-item-row>
                 <n-flex vertical>
                     <div :id="containerId"></div>
-                    <n-button text @click="rerenderTurnstile">
-                        {{ t('refresh') }}
-                    </n-button>
-                </n-flex>
-            </n-form-item-row>
+                    </n-flex>
+                        </n-form-item-row>
         </n-spin>
 
     </div>
