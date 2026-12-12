@@ -152,7 +152,7 @@ onMounted(async () => {
 
 <template>
     <div class="center">
-        <n-tabs v-model:value="tabValue" size="large" v-if="userOpenSettings.fetched" justify-content="space-evenly">
+        <n-tabs v-model:value="tabValue" size="small" type="segment" v-if="userOpenSettings.fetched" justify-content="space-evenly" class="auth-tabs">
             <n-tab-pane name="signin" :tab="t('login')">
                 <n-form>
                     <n-form-item-row :label="t('email')" required>
@@ -262,4 +262,4 @@ onMounted(async () => {
     width: 100%;
     height: 100%;
 }
-</style>
+.auth-tabs{width:100%} .auth-tabs :deep(.n-tabs-nav){width:100%} .auth-tabs :deep(.n-tabs-wrapper){width:100%} .auth-tabs :deep(.n-tabs-tab){flex:1 1 0!important;min-width:0!important;padding:8px 2px!important;white-space:normal!important;text-align:center;line-height:1.3;font-size:14px;color:#334155} .auth-tabs :deep(.n-tabs-tab--active){color:#fff!important} </style>
