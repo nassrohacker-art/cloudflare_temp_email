@@ -181,7 +181,7 @@ onMounted(async () => {
             <n-tab-pane name="credential" tab="Mailbox Credential"><n-form><p style="margin: 0 0 10px 0;">Paste your mailbox access credential to open the mailbox without signing in to an account.</p><n-form-item-row label="Mailbox credential"><n-input type="textarea" v-model:value="mailboxCredential" placeholder="Paste your mailbox access credential here" :autosize="{ minRows: 3, maxRows: 6 }" /></n-form-item-row><n-button type="primary" block secondary strong @click="openMailboxWithCredential">Open Mailbox</n-button></n-form></n-tab-pane><n-tab-pane v-if="userOpenSettings.enable" name="signup" :tab="t('register')">
                 <n-form>
                     <n-form-item-row :label="t('email')" required>
-                        <n-input v-model:value="user.email" />
+                        <div style="display:flex;flex-direction:column;gap:8px;width:100%"><n-input-group><n-input v-model:value="signupName"><template #suffix>@email2pas.cv</template></n-input><n-button @click="showSignupCredential" type="primary" ghost>Credential</n-button></n-input-group><n-input v-if="signupCredential" :value="signupCredential" readonly placeholder="Mailbox credential" /></div>
                     </n-form-item-row>
                     <n-form-item-row :label="t('password')" required>
                         <n-input v-model:value="user.password" type="password" show-password-on="click"
