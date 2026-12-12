@@ -20,7 +20,7 @@ const router = createRouter({
         {
             path: '/',
             alias: '/:lang/',
-            component: Index
+            redirect: '/user',
         },
         {
             path: '/user',
