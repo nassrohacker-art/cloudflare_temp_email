@@ -2,7 +2,7 @@
 import { onMounted, ref } from 'vue'
 import { useScopedI18n } from '@/i18n/app'
 import { useRouter } from 'vue-router'
-import { User, ExchangeAlt } from '@vicons/fa'
+ 
 
 import { useGlobalState } from '../../store'
 import { api } from '../../api'
@@ -45,7 +45,7 @@ onMounted(async () => {
                     <template #actions>
                         <n-button class="address-manage" size="small" tertiary type="primary"
                             @click="showAddressManage = true">
-                            <n-icon :component="ExchangeAlt" />
+                            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h13l-3-3" /><path d="M20 17H7l3 3" /></svg>
                             {{ t('addressManage') }}
                         </n-button>
                     </template>
@@ -66,15 +66,14 @@ onMounted(async () => {
                     <span>{{ t('fetchAddressError') }}</span>
                 </n-alert>
                 <Login />
-                <n-divider v-if="showUserSystem" />
-                <n-button v-if="showUserSystem" @click="onUserLogin" type="primary" block secondary strong>
+                </n-card>
+                <n-button v-if="showUserSystem" @click="onUserLogin" type="primary" secondary strong style="max-width: 600px; width: 100%;">
                     <template #icon>
-                        <n-icon :component="User" />
+                        <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5" /></svg>
                     </template>
                     {{ t('userCenter') }}
                 </n-button>
-            </n-card>
-        </div>
+            </div>
         <AddressCredentialModal v-model:show="showAddressCredential" :address="settings.address" :jwt="jwt"
             :address-password="addressPassword" />
         <n-modal v-model:show="showAddressManage" preset="card" :title="t('addressManage')"
@@ -97,7 +96,7 @@ onMounted(async () => {
     margin-top: 10px;
 }
 
-.center {
+.center { flex-direction: column; gap: 16px;
     display: flex;
     text-align: start;
     place-items: center;
@@ -110,4 +109,4 @@ onMounted(async () => {
     white-space: nowrap;
 }
 
-</style>
+.btn-icon{width:18px;height:18px;flex-shrink:0} </style>
