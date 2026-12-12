@@ -1,0 +1,169 @@
+/* EmailQu-style clean light theme for email2pas.cv
+   Inspired by https://emailqu.com/ : light blue-grey page, white
+   rounded card, solid blue primary buttons, pale address box. */
+
+:root {
+  --emailqu-bg: #eef2f7;
+  --emailqu-card: #ffffff;
+  --emailqu-blue: #2563eb;
+  --emailqu-blue-hover: #1d4ed8;
+  --emailqu-blue-pressed: #1e40af;
+  --emailqu-blue-soft: #dbeafe;
+  --emailqu-text: #0f172a;
+  --emailqu-text-2: #475569;
+  --emailqu-muted: #64748b;
+  --emailqu-border: #e2e8f0;
+}
+
+html,
+body {
+  background: var(--emailqu-bg) !important;
+  color: var(--emailqu-text);
+  font-family: Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Noto Sans Arabic', sans-serif;
+}
+
+.n-layout,
+.n-layout-header,
+.n-layout-footer,
+.n-layout-content,
+.n-layout-sider {
+  background: transparent !important;
+  color: var(--emailqu-text);
+}
+.n-layout-header {
+  border-bottom: none !important;
+  box-shadow: none !important;
+}
+.n-layout-footer {
+  color: var(--emailqu-muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.center {
+  max-width: 720px !important;
+  margin-top: 28px !important;
+}
+.n-card {
+  background: var(--emailqu-card) !important;
+  border: 1px solid var(--emailqu-border) !important;
+  border-radius: 20px !important;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08) !important;
+  color: var(--emailqu-text);
+}
+.n-card > .n-card__content {
+  padding: 24px !important;
+}
+.n-card__header,
+.n-card__footer {
+  border-color: var(--emailqu-border) !important;
+}
+
+h1, h2, h3, h4 {
+  color: var(--emailqu-text) !important;
+  letter-spacing: -0.02em;
+}
+a {
+  color: var(--emailqu-blue);
+}
+
+.n-button {
+  border-radius: 12px !important;
+  font-weight: 600;
+}
+.n-button--primary-type {
+  background-color: var(--emailqu-blue) !important;
+  border-color: var(--emailqu-blue) !important;
+}
+.n-button--primary-type:hover {
+  background-color: var(--emailqu-blue-hover) !important;
+  border-color: var(--emailqu-blue-hover) !important;
+}
+.n-button--primary-type:active {
+  background-color: var(--emailqu-blue-pressed) !important;
+  border-color: var(--emailqu-blue-pressed) !important;
+}
+.n-button--default-type {
+  background: #ffffff !important;
+  border-color: var(--emailqu-border) !important;
+  color: var(--emailqu-text-2) !important;
+}
+.n-button--primary-type.n-button--tertiary-type {
+  background: var(--emailqu-blue-soft) !important;
+  border-color: transparent !important;
+  color: var(--emailqu-blue) !important;
+}
+
+.n-input {
+  background: #f1f5f9 !important;
+  border: 1px solid transparent !important;
+  border-radius: 12px !important;
+}
+.n-input .n-input__input-el {
+  color: var(--emailqu-text) !important;
+  font-weight: 700;
+}
+.n-input--focus {
+  border-color: var(--emailqu-blue) !important;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15) !important;
+}
+.n-input-group .n-input {
+  border-top-right-radius: 0 !important;
+  border-bottom-right-radius: 0 !important;
+}
+.n-input-group .n-button {
+  border-top-left-radius: 0 !important;
+  border-bottom-left-radius: 0 !important;
+}
+
+.n-tabs .n-tabs-nav {
+  background: #e8edf3;
+  border-radius: 12px;
+  padding: 4px;
+}
+.n-tabs .n-tabs-tab {
+  border-radius: 9px !important;
+  font-weight: 600;
+}
+.n-tabs .n-tabs-tab--active {
+  background: var(--emailqu-blue) !important;
+  color: #ffffff !important;
+}
+.n-tabs .n-tabs-tab--active .n-tabs-tab__label {
+  color: #ffffff !important;
+}
+.n-tabs-rail,
+.n-tabs-bar {
+  display: none !important;
+}
+
+.n-list {
+  background: transparent !important;
+}
+.n-list-item {
+  border-radius: 12px;
+}
+.n-list-item:hover {
+  background: #f8fafc !important;
+}
+.n-empty__description {
+  color: var(--emailqu-muted);
+}
+.n-tag {
+  border-radius: 999px !important;
+  font-weight: 600;
+}
+
+pre, code {
+  background: #f1f5f9 !important;
+  border-radius: 8px;
+  color: var(--emailqu-text);
+}
+
+.n-modal,
+.n-drawer,
+.n-popover,
+.n-dropdown-menu,
+.n-card.n-modal {
+  border-radius: 16px !important;
+}
