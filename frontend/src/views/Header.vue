@@ -291,7 +291,7 @@ onMounted(async () => {
                 </n-space>
             </template>
         </n-page-header>
-        <n-drawer v-model:show="showMobileMenu" placement="top" style="height: 100vh;">
+        <n-drawer v-model:show="showMobileMenu" placement="top" style="height: auto; max-height: 85vh;">
             <n-drawer-content :title="t('menu')" closable>
                 <n-menu :options="menuOptions" />
                 <div class="mobile-menu-actions">
