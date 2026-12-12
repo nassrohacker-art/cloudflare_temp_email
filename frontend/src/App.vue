@@ -22,12 +22,12 @@ const {
 const adClient = APP_CONFIG.GOOGLE_AD_CLIENT;
 const adSlot = APP_CONFIG.GOOGLE_AD_SLOT;
 const { locale } = useI18n({ useScope: 'global' });
-const theme = computed(() => isDark.value ? darkTheme : null)
+const theme = computed(() => null)
 const localeConfig = computed(() => getNaiveLocaleConfig(isSupportedLocale(locale.value) ? locale.value : DEFAULT_LOCALE))
 const direction = computed(() => getLocaleDirection(isSupportedLocale(locale.value) ? locale.value : DEFAULT_LOCALE))
 const rtlConfig = computed(() => direction.value === 'rtl' ? naiveRtl : undefined)
 const ARABIC_FONT_FAMILY = "'Noto Sans Arabic', system-ui, -apple-system, 'Segoe UI', Tahoma, Arial, sans-serif"
-const themeOverrides = computed(() => direction.value === 'rtl' ? { common: { fontFamily: ARABIC_FONT_FAMILY } } : undefined)
+const themeOverrides = computed(() => ({ common: { primaryColor: '#2563eb', primaryColorHover: '#1d4ed8', primaryColorPressed: '#1e40af', primaryColorSuppl: '#2563eb', fontFamily: direction.value === 'rtl' ? ARABIC_FONT_FAMILY : undefined } }))
 const isMobile = useIsMobile()
 const showSideMargin = computed(() => !isMobile.value && useSideMargin.value);
 const showAd = computed(() => !isMobile.value && adClient && adSlot);
