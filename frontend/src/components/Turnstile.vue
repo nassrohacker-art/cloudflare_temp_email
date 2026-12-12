@@ -32,12 +32,12 @@ const checkCfTurnstile = async (remove) => {
     turnstileLoading.value = true;
     try {
         let container = document.getElementById(containerId);
-        let count = 100;
+        let count = 600;
         while (!container && count-- > 0) {
             container = document.getElementById(containerId);
             await new Promise(r => setTimeout(r, 10));
         }
-        count = 100;
+        count = 600;
         while (!window.turnstile && count-- > 0) {
             await new Promise(r => setTimeout(r, 10));
         }
@@ -54,7 +54,7 @@ const checkCfTurnstile = async (remove) => {
                 sitekey: openSettings.value.cfTurnstileSiteKey,
                 language: getTurnstileLocale(isSupportedLocale(locale.value) ? locale.value : DEFAULT_LOCALE),
                 theme: isDark.value ? 'dark' : 'light',
-                callback: function (token) {
+                size: 'flexible', 'expired-callback': function () { cfToken.value = ""; }, 'error-callback': function () { cfToken.value = ""; }, 'timeout-callback': function () { cfToken.value = ""; }, callback: function (token) {
                     cfToken.value = token;
                 },
             }
@@ -81,7 +81,7 @@ watch([isDark, locale, () => openSettings.value.cfTurnstileSiteKey], rerenderTur
 </template>
 
 <style scoped>
-.center {
+.center { width: 100%; max-width: 100%; overflow: hidden;
     display: flex;
 }
 
