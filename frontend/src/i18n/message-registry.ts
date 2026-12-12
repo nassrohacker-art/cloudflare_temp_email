@@ -1114,7 +1114,7 @@ export const MESSAGE_REGISTRY = {
       "en": "Verification Code Sent, expires in {timeout} seconds",
       "zh": "验证码已发送, {timeout} 秒后失效"
     },
-    "waitforVerifyCode": {
+    "signIn": { "en": "Login", "zh": "登录" }, "signUp": { "en": "Register", "zh": "注册" }, "verify": { "en": "Verify", "zh": "验证" }, "sendCode": { "en": "Send Code", "zh": "发送验证码" }, "username": { "en": "Username", "zh": "用户名" }, "loginSuccess": { "en": "Login successful", "zh": "登录成功" }, "loginFail": { "en": "Login failed", "zh": "登录失败" }, "signupSuccess": { "en": "Registration successful", "zh": "注册成功" }, "signupFail": { "en": "Registration failed", "zh": "注册失败" }, "resetSuccess": { "en": "Password reset successful", "zh": "密码重置成功" }, "resetFail": { "en": "Password reset failed", "zh": "密码重置失败" }, "codeSent": { "en": "Verification code sent", "zh": "验证码已发送" }, "sendFail": { "en": "Failed to send verification code", "zh": "发送验证码失败" }, "waitforVerifyCode"": {
       "en": "Wait for {timeout} seconds",
       "zh": "等待{timeout}秒"
     }
