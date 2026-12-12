@@ -4,7 +4,7 @@ import { useLocalStorage } from '@vueuse/core'
 import { useScopedI18n } from '@/i18n/app'
 import { NTag, useMessage } from 'naive-ui'
 import useClipboard from 'vue-clipboard3'
-import { Copy } from '@vicons/fa'
+ 
 
 import { useGlobalState } from '../store'
 import { api } from '../api'
@@ -227,7 +227,7 @@ watch([userJwt, isTelegram, showUserMailboxes, jwt, localAddressCache, () => set
             class="address-select" />
         <slot name="actions" />
         <n-button v-if="showCopy" class="address-copy" @click="copy" :size="size" tertiary type="primary">
-            <n-icon :component="Copy" /> {{ t('copy') }}
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="3" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg> {{ t('copy') }}
         </n-button>
     </n-flex>
 </template>
@@ -248,4 +248,4 @@ watch([userJwt, isTelegram, showUserMailboxes, jwt, localAddressCache, () => set
     flex: 0 0 auto;
     white-space: nowrap;
 }
-</style>
+.btn-icon{width:18px;height:18px;flex-shrink:0} </style>
