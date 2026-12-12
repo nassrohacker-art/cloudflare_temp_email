@@ -54,7 +54,7 @@ const checkCfTurnstile = async (remove) => {
                 sitekey: openSettings.value.cfTurnstileSiteKey,
                 language: getTurnstileLocale(isSupportedLocale(locale.value) ? locale.value : DEFAULT_LOCALE),
                 theme: isDark.value ? 'dark' : 'light',
-                size: 'flexible', 'expired-callback': function () { cfToken.value = ""; }, 'error-callback': function () { cfToken.value = ""; }, 'timeout-callback': function () { cfToken.value = ""; }, callback: function (token) {
+                size: 'normal', 'expired-callback': function () { cfToken.value = ""; }, 'error-callback': function () { cfToken.value = ""; }, 'timeout-callback': function () { cfToken.value = ""; }, callback: function (token) {
                     cfToken.value = token;
                 },
             }
@@ -81,7 +81,7 @@ watch([isDark, locale, () => openSettings.value.cfTurnstileSiteKey], rerenderTur
 </template>
 
 <style scoped>
-.center { width: 100%; max-width: 300px; margin: 0 auto; overflow: hidden;
+.center { width: 100%; max-width: 300px; margin: 0 auto; overflow: visible;
     display: flex;
 }
 
