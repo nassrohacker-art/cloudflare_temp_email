@@ -96,10 +96,10 @@ const logoClick = () => {
 onMounted(async () => {
     setTitle()
     try {
-        const res = await api.fetch('/open_api/settings')
-        openSettings.value = res
+        await api.getOpenSettings(message, notification)
+        // make sure user_id is fetched
         if (showUserSystem.value) {
-            await api.fetchUserSettings()
+            if (!userSettings.value.user_id) await api.getUserSettings(message)
         }
     } catch (e) {
         console.error(e)
