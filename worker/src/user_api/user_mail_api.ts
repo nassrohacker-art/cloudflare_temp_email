@@ -1,12 +1,12 @@
 import { Context } from "hono";
 import i18n from "../i18n";
 import { handleMailListQuery } from "../common";
-import { getBooleanValue } from "../utils";
+import { getBooleanValue } from "../utils"; import { ensureDefaultMailboxForUser } from "./default_mailbox";
 
 export default {
     getMails: async (c: Context<HonoCustomType>) => {
         const { user_id } = c.get("userPayload");
-        const { address, limit, offset } = c.req.query();
+        await ensureDefaultMailboxForUser(c, user_id); const { address, limit, offset } = c.req.query();
         const filterQuerys = [`ua.user_id = ?`];
         const filterParams = [String(user_id)];
         if (address) {
