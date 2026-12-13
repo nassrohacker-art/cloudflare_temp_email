@@ -149,7 +149,7 @@ onMounted(async () => {
     </div>
     <div v-if="tabValue === 'signup'" class="tab-pane-body">
       <n-form :model="user" label-placement="top">
-        <n-form-item label="Name"><n-input-group><n-input v-model:value="user.email" placeholder="Name" /><n-input-group-label>@email2pas.cv</n-input-group-label></n-input-group></n-form-item>
+        <n-form-item label="Name"><n-input v-model:value="user.email" placeholder="Name"><template #suffix>@email2pas.cv</template></n-input></n-form-item>
         
         <n-form-item v-if="false" :label="t('verifyCode')">
           <n-input-group>
