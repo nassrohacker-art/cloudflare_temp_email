@@ -4,20 +4,17 @@ import { useScopedI18n } from '@/i18n/app'
 import { useGlobalState } from '../store'
 import { getTurnstileLocale } from '../i18n/locale-registry'
 import { DEFAULT_LOCALE, isSupportedLocale } from '../i18n/utils'
+
 const { openSettings, isDark } = useGlobalState()
-
 const cfToken = defineModel('value')
-
+const emit = defineEmits(['verified', 'expired', 'error', 'unsupported'])
 const { locale, t } = useScopedI18n('components.Turnstile')
-
 const containerId = `cf-turnstile-${Math.random().toString(36).slice(2, 9)}`
 const cfTurnstileId = ref("")
 const turnstileLoading = ref(false)
 let turnstileRenderQueue = Promise.resolve()
-
 const refresh = () => rerenderTurnstile()
 defineExpose({ refresh })
-
 const rerenderTurnstile = () => {
     cfToken.value = "";
     turnstileRenderQueue = turnstileRenderQueue
@@ -26,7 +23,6 @@ const rerenderTurnstile = () => {
     turnstileRenderQueue.catch(() => { })
     return turnstileRenderQueue
 }
-
 const checkCfTurnstile = async (remove) => {
     if (!openSettings.value.cfTurnstileSiteKey) return;
     turnstileLoading.value = true;
@@ -54,8 +50,9 @@ const checkCfTurnstile = async (remove) => {
                 sitekey: openSettings.value.cfTurnstileSiteKey,
                 language: getTurnstileLocale(isSupportedLocale(locale.value) ? locale.value : DEFAULT_LOCALE),
                 theme: isDark.value ? 'dark' : 'light',
-                size: 'normal', 'expired-callback': function () { cfToken.value = ""; }, 'error-callback': function () { cfToken.value = ""; }, 'timeout-callback': function () { cfToken.value = ""; }, callback: function (token) {
+                size: 'normal', 'expired-callback': function () { cfToken.value = ""; emit('expired'); }, 'error-callback': function () { cfToken.value = ""; emit('error'); }, 'timeout-callback': function () { cfToken.value = ""; }, 'unsupported-callback': function () { cfToken.value = ""; emit('unsupported'); }, 'callback': function (token) {
                     cfToken.value = token;
+                    emit('verified', token);
                 },
             }
         );
@@ -63,28 +60,27 @@ const checkCfTurnstile = async (remove) => {
         turnstileLoading.value = false;
     }
 }
-
 watch([isDark, locale, () => openSettings.value.cfTurnstileSiteKey], rerenderTurnstile, { immediate: true })
 </script>
-
 <template>
     <div v-if="openSettings.cfTurnstileSiteKey" class="center">
         <n-spin description="loading..." :show="turnstileLoading">
             <n-form-item-row>
                 <n-flex vertical>
                     <div :id="containerId"></div>
-                    </n-flex>
-                        </n-form-item-row>
+                </n-flex>
+            </n-form-item-row>
         </n-spin>
-
     </div>
 </template>
-
 <style scoped>
-.center { width: 100%; max-width: 300px; margin: 0 auto; overflow: visible;
+.center {
+    width: 100%;
+    max-width: 300px;
+    margin: 0 auto;
+    overflow: visible;
     display: flex;
 }
-
 .n-button {
     margin-inline-start: 10px;
 }
