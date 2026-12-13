@@ -40,16 +40,16 @@ const { t } = useScopedI18n('views.Header')
 // the drawer closed, leaving a language list lingering on the page.
 // Inline items live inside the drawer, so they show while it is open and
 // disappear with it, and the drawer contents are unmounted on close.
-const isLoggedIn = computed(() => Boolean(userSettings.value?.user_id))
+const isLoggedIn = computed(() => Boolean(userSettings.value?.user_id || auth.value))
 const menuOptions = computed(() => {
   if (!isLoggedIn.value) return []
   return [{ label: 'Logout', key: 'logout' }]
 })
-const handleMenuSelect = async (key) => {
-  if (key === 'logout') {
+const handleLogout = async () => {
+  {
     showMobileMenu.value = false
     try { await api.logout() } catch (e) { console.error(e) }
-    router.push(getRouterPathWithLang('/user/login'))
+    localStorage.removeItem('jwt'); auth.value = ''; router.push(getRouterPathWithLang('/user/login'))
     return
   }
   showMobileMenu.value = false
@@ -160,82 +160,19 @@ onMounted(async () => {
   <n-layout-header class="header" bordered>
     <div class="header-inner">
       <div class="header-left">
-        <n-button v-if="isMobile" quaternary circle @click="showMobileMenu = true" aria-label="Menu">
-          <template #icon>
-            <n-icon>
-              <MenuFilled />
-            </n-icon>
-          </template>
-        </n-button>
+        
         <router-link :to="getRouterPathWithLang('/')" class="header-logo">
           <n-icon class="header-logo-icon" :component="Envelope" />
           <span class="header-logo-text">{{ title }}</span>
         </router-link>
       </div>
-      <div class="header-right" v-if="!isMobile">
-        <n-menu v-model:value="menuValue" mode="horizontal" :options="menuOptions" @update:value="handleMenuSelect" />
-        <n-button v-if="showUserSystem" quaternary circle @click="openUserPage" :title="t('userCenter')">
-          <template #icon>
-            <n-icon>
-              <User />
-            </n-icon>
-          </template>
-        </n-button>
-        <n-button v-if="showAdminPage" quaternary circle @click="openAdminPage" :title="t('adminConsole')">
-          <template #icon>
-            <n-icon>
-              <AdminPanelSettingsFilled />
-            </n-icon>
-          </template>
-        </n-button>
-        <n-button quaternary circle @click="toggleDark" :title="isDark ? t('light') : t('dark')">
-          <template #icon>
-            <n-icon>
-              <LightModeFilled v-if="isDark" />
-              <DarkModeFilled v-else />
-            </n-icon>
-          </template>
-        </n-button>
-        <n-dropdown trigger="hover" placement="bottom-end" :options="localeDropdownOptions" @select="handleLocaleOption">
-          <n-button quaternary>
-            <template #icon>
-              <n-icon>
-                <Language />
-              </n-icon>
-            </template>
-            {{ currentLocaleLabel }}
-            <n-icon size="14">
-              <KeyboardArrowDownOutlined />
-            </n-icon>
-          </n-button>
-        </n-dropdown>
+      <div class="header-right">
+        <n-button v-if="isLoggedIn" type="primary" @click="handleLogout">Logout</n-button>
+        
       </div>
     </div>
   </n-layout-header>
-  <n-drawer v-model:show="showMobileMenu" :width="220" placement="right">
-    <n-drawer-content :title="t('menu')" closable>
-      <div v-if="showMobileMenu">
-        <n-menu v-model:value="menuValue" :options="menuOptions" @update:value="handleMenuSelect" />
-        <div class="mobile-menu-actions">
-          <div class="mobile-menu-language">
-            <div class="mobile-menu-language-title">
-              <n-icon><Language /></n-icon>
-              <span>{{ currentLocaleLabel }}</span>
-            </div>
-            <n-menu :value="preferredLocale" :options="localeOptions" @update:value="handleMobileLocaleSelect" />
-          </div>
-          <n-button v-if="showAdminPage" quaternary block @click="openGithub">
-            <template #icon>
-              <n-icon>
-                <GithubAlt />
-              </n-icon>
-            </template>
-            Github
-          </n-button>
-        </div>
-      </div>
-    </n-drawer-content>
-  </n-drawer>
+  
   <n-modal v-model:show="showAuthModal" preset="dialog" :title="t('login')" :show-icon="false">
     <n-form>
       <n-form-item :label="t('email')">
@@ -283,7 +220,7 @@ onMounted(async () => {
   min-width: 0;
 }
 .header-logo-icon {
-  font-size: 20px;
+  font-size: 30px;
   flex-shrink: 0;
 }
 .header-logo-text {
