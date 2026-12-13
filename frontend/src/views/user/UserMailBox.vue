@@ -84,11 +84,13 @@ onMounted(async () => {
 .user-mailbox-address {
   display: flex;
   align-items: center;
-  justify-content: center;  background: #ffffff;  border-radius: 12px;  padding: 12px 16px;
+  justify-content: center;  background: #ffffff;  border-radius: 12px;  padding: 12px 16px; width: fit-content; max-width: 100%;
   gap: 8px;
   font-size: 19px;
+      align-self: center;
+      margin-top: 12px;
 }
-.user-mailbox-copy { font-size: 19px; } .user-mailbox-address-text {
+.user-mailbox-copy { font-size: 17px; } .user-mailbox-address-text {
   overflow-wrap: anywhere;
   overflow: hidden;
   display: -webkit-box;
@@ -101,14 +103,14 @@ onMounted(async () => {
   align-items: center;
   justify-content: space-between; padding: 0 12px;
   gap: 8px;
-  margin-top: 4px;
+  margin-top: 16px;
 }
 .user-mailbox-title {
   display: flex;
   align-items: center;
   gap: 8px;
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 700; margin-left: 12px;
 }
 .user-mailbox-count {
   display: inline-flex;
@@ -127,6 +129,7 @@ onMounted(async () => {
   background-color: #ffffff !important;
   color: #333639 !important;
   border: 1px solid #d9d9d9 !important;
+      margin-right: 12px;
 }
 .user-mailbox-top {
   margin-top: 8px;
