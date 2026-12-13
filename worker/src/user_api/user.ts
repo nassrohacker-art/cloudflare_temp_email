@@ -6,6 +6,7 @@ import utils, { checkCfTurnstile, getJsonSetting, checkUserPassword, getUserRole
 import { CONSTANTS } from "../constants";
 import { GeoData, UserInfo, UserSettings } from "../models";
 import { sendMail } from "../mails_api/send_mail_api";
+import { createDefaultMailboxForUser } from './default_mailbox';
 
 export default {
     verifyCode: async (c: Context<HonoCustomType>) => {
@@ -143,7 +144,7 @@ export default {
                 }
                 return c.text(`${msgs.FailedToRegisterMsg}: ${error.message}`, 500)
             }
-            return c.json({ success: true })
+            const mailboxUserId = await c.env.DB.prepare(`SELECT id FROM users where user_email = ?`).bind(email).first<number | undefined | null>("id"); const mailbox = mailboxUserId ? await createDefaultMailboxForUser(c, mailboxUserId, email) : null; return c.json({ success: true, mailbox })
         }
         // if enable mail verify, on conflict update
         const { success } = await c.env.DB.prepare(
@@ -157,8 +158,8 @@ export default {
         if (!success) {
             return c.text(msgs.FailedToRegisterMsg, 400);
         }
-        const defaultRole = getStringValue(c.env.USER_DEFAULT_ROLE);
-        if (!defaultRole) return c.json({ success: true })
+        const mailboxUserId = await c.env.DB.prepare(`SELECT id FROM users where user_email = ?`).bind(email).first<number | undefined | null>("id"); const mailbox = mailboxUserId ? await createDefaultMailboxForUser(c, mailboxUserId, email) : null; const defaultRole = getStringValue(c.env.USER_DEFAULT_ROLE);
+        if (!defaultRole) return c.json({ success: true, mailbox })
         const user_roles = getUserRoles(c);
         if (!user_roles.find((r) => r.role === defaultRole)) {
             return c.text(msgs.InvalidUserDefaultRoleMsg, 500);
@@ -179,7 +180,7 @@ export default {
         if (!success2) {
             return c.text(msgs.FailedUpdateUserDefaultRoleMsg, 500);
         }
-        return c.json({ success: true })
+        return c.json({ success: true, mailbox })
     },
     changePassword: async (c: Context<HonoCustomType>) => {
     const { user_id } = c.get("userPayload");
