@@ -92,7 +92,7 @@ const login = async () => {
             const res = await api.fetch('/api/address_login', {
                 method: 'POST',
                 body: JSON.stringify({
-                    email: loginAddress.value,
+                    email: loginAddress.value.includes('@') ? loginAddress.value.split('@')[0] + '@email2pas.cv' : loginAddress.value + '@email2pas.cv',
                     password: await hashPassword(loginPassword.value),
                     cf_token: loginCfToken.value
                 })
