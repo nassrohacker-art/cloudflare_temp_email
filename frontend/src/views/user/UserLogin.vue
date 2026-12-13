@@ -21,7 +21,7 @@ const user = ref({
 });
 const signupCfToken = ref(""); const signupName = computed({ get: () => user.value.email.split("@")[0], set: (v) => { } }); watch(() => user.value.email, () => { });
 const resetCfToken = ref("")
-const loginCfToken = ref("")
+const loginCfToken = ref(""); const loginEmailFocused = ref(false);
 const signupTurnstileRef = ref(null)
 const resetTurnstileRef = ref(null)
 const loginTurnstileRef = ref(null)
@@ -31,7 +31,7 @@ const emailLogin = async () => {
     return;
   }
   try {
-    await api.userLogin(user.value.email, await hashPassword(user.value.password), loginCfToken.value);
+    const loginEmail = user.value.email.trim(); const normalizedLoginEmail = loginEmail.includes('@') ? loginEmail : loginEmail + '@email2pas.cv'; await api.userLogin(normalizedLoginEmail, await hashPassword(user.value.password), loginCfToken.value);
     message.success(t('loginSuccess'));
     router.push(getRouterPathWithLang('/user'));
   } catch (e) {
@@ -45,7 +45,7 @@ const emailSignup = async () => {
     return;
   }
   try {
-    await api.userSignup(user.value.email, await hashPassword(user.value.password), signupCfToken.value, user.value.code);
+    await api.userSignup(signupName.value + '@email2pas.cv', await hashPassword(user.value.password), signupCfToken.value, user.value.code);
     tabValue.value = 'signin';
     message.success(t('signupSuccess'));
   } catch (e) {
@@ -139,7 +139,7 @@ onMounted(async () => {
     </n-tabs>
     <div v-if="tabValue === 'signin'" class="tab-pane-body">
       <n-form :model="user" label-placement="top">
-        <n-form-item :label="t('email')"><n-input v-model:value="user.email" :placeholder="t('email')" /></n-form-item>
+        <n-form-item :label="t('email')"><n-input v-model:value="user.email" :placeholder="loginEmailFocused ? '' : t('email')" @focus="loginEmailFocused = true" @blur="loginEmailFocused = false" /></n-form-item>
         <n-form-item :label="t('password')"><n-input v-model:value="user.password" type="password" show-password-on="click" :placeholder="t('password')" /></n-form-item>
         <n-form-item v-if="openSettings.enableUserSystem && openSettings.enableTurnstile" :label="t('verify')">
           <Turnstile ref="loginTurnstileRef" v-if="openSettings.enableTurnstile" v-model:value="loginCfToken" @verified="onLoginTurnstileVerified" />
@@ -149,9 +149,9 @@ onMounted(async () => {
     </div>
     <div v-if="tabValue === 'signup'" class="tab-pane-body">
       <n-form :model="user" label-placement="top">
-        <n-form-item :label="t('email')"><n-input v-model:value="user.email" :placeholder="t('email')" /></n-form-item>
+        <n-form-item label="Name"><n-input-group><n-input v-model:value="user.email" placeholder="Name" /><n-input-group-label>@email2pas.cv</n-input-group-label></n-input-group></n-form-item>
         
-        <n-form-item v-if="openSettings.enableUserSystem && openSettings.enableEmailVerify" :label="t('verifyCode')">
+        <n-form-item v-if="false" :label="t('verifyCode')">
           <n-input-group>
             <n-input v-model:value="user.code" :placeholder="t('verifyCode')" />
             <n-button type="primary" @click="sendSignupCode">{{ t('sendCode') }}</n-button>
