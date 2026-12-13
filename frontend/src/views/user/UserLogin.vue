@@ -31,7 +31,7 @@ const emailLogin = async () => {
     return;
   }
   try {
-    await api.userLogin(user.value.email, hashPassword(user.value.password), loginCfToken.value);
+    await api.userLogin(user.value.email, await hashPassword(user.value.password), loginCfToken.value);
     message.success(t('loginSuccess'));
     router.push(getRouterPathWithLang('/user'));
   } catch (e) {
@@ -45,7 +45,7 @@ const emailSignup = async () => {
     return;
   }
   try {
-    await api.userSignup(user.value.email, hashPassword(user.value.password), signupCfToken.value, user.value.code);
+    await api.userSignup(user.value.email, await hashPassword(user.value.password), signupCfToken.value, user.value.code);
     tabValue.value = 'signin';
     message.success(t('signupSuccess'));
   } catch (e) {
@@ -59,7 +59,7 @@ const emailReset = async () => {
     return;
   }
   try {
-    await api.userResetPassword(user.value.email, hashPassword(user.value.password), user.value.code, resetCfToken.value);
+    await api.userResetPassword(user.value.email, await hashPassword(user.value.password), user.value.code, resetCfToken.value);
     tabValue.value = 'signin';
     message.success(t('resetSuccess'));
   } catch (e) {
