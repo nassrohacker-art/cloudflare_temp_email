@@ -88,7 +88,7 @@ onMounted(async () => {
   gap: 8px;
   font-size: 19px;
       align-self: center;
-      margin-top: 12px;
+      margin-top: 28px;
 }
 .user-mailbox-copy { font-size: 17px; } .user-mailbox-address-text {
   overflow-wrap: anywhere;
@@ -103,7 +103,7 @@ onMounted(async () => {
   align-items: center;
   justify-content: space-between; padding: 0 12px;
   gap: 8px;
-  margin-top: 16px;
+  margin-top: 36px;
 }
 .user-mailbox-title {
   display: flex;
@@ -132,6 +132,6 @@ onMounted(async () => {
       margin-right: 12px;
 }
 .user-mailbox-top {
-  margin-top: 8px;
+  margin-top: 28px;
 }
 </style>
