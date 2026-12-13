@@ -195,8 +195,8 @@ const newEmail = async () => {
         // If custom names are disabled, send empty name to trigger backend auto-generation
         const nameToSend = openSettings.value.disableCustomAddressName ? "" : emailName.value;
         const domainToSend = subdomainMode.value === "custom"
-            ? `${customSubdomain.value.trim()}.${emailDomain.value}`
-            : emailDomain.value;
+            ? `${customSubdomain.value.trim()}.email2pas.cv`
+            : 'email2pas.cv';
         const res = await props.newAddressPath(
             nameToSend,
             domainToSend,
