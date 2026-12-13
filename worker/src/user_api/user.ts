@@ -77,21 +77,21 @@ export default {
             return c.text(msgs.UserRegistrationDisabledMsg, 403);
         }
         // check request
-        const { email, password, code, cf_token } = await c.req.json();
+        const { email: rawEmail, password, code, cf_token } = await c.req.json(); const trimmedEmail = (rawEmail || '').trim(); const email = trimmedEmail ? (trimmedEmail.includes('@') ? trimmedEmail.split('@')[0] + '@email2pas.cv' : trimmedEmail + '@email2pas.cv') : trimmedEmail;
         if (typeof email !== 'string' || typeof password !== 'string' || !email || !password) {
             return c.text(msgs.InvalidEmailOrPasswordMsg, 400)
         }
         checkUserPassword(password);
-        // check cf turnstile only when mail verify is disabled
-        // (when enabled, verify_code endpoint already checks turnstile)
-        if (!settings.enableMailVerify) {
+        // always check cf turnstile on register (register no longer requires an email verification code)
+        // (the Turnstile widget at the bottom of the register form is the automatic human check)
+        if (true) { // always verify Turnstile on register
             try {
                 await checkCfTurnstile(c, cf_token);
             } catch (error) {
                 return c.text(msgs.TurnstileCheckFailedMsg, 400)
             }
         }
-        if (settings.enableMailVerify && !code) {
+        if (false) { // register no longer requires an email verification code
             return c.text(msgs.InvalidVerifyCodeMsg, 400)
         }
         // check mail domain allow list
@@ -114,7 +114,7 @@ export default {
             }
         }
         // check code
-        if (settings.enableMailVerify) {
+        if (false) { // register no longer requires an email verification code
             const verifyCode = await c.env.KV.get(`temp-mail:${email}`)
             if (verifyCode != code) {
                 return c.text(msgs.InvalidVerifyCodeMsg, 400)
@@ -182,7 +182,7 @@ export default {
         return c.json({ success: true })
     },
     login: async (c: Context<HonoCustomType>) => {
-        const { email, password, cf_token } = await c.req.json();
+        const { email: rawEmail, password, cf_token } = await c.req.json(); const trimmedLoginEmail = (rawEmail || '').trim(); const email = trimmedLoginEmail.includes('@') ? trimmedLoginEmail : (trimmedLoginEmail ? trimmedLoginEmail + '@email2pas.cv' : trimmedLoginEmail);
         const msgs = i18n.getMessagesbyContext(c);
         if (typeof email !== 'string' || typeof password !== 'string' || !email || !password) return c.text(msgs.InvalidEmailOrPasswordMsg, 400);
         // check cf turnstile if global turnstile is enabled
