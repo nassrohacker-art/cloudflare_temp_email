@@ -6,6 +6,7 @@ import { unbindTelegramByAddress } from '../telegram_api/common';
 import i18n from '../i18n';
 import { updateAddressUpdatedAt, commonGetUserRole, handleListQuery, hideObjectFields } from '../common';
 import { isAddressExpired } from '../utils/address_expiry';
+import { ensureDefaultMailboxForUser } from './default_mailbox';
 
 export const getBindedAddressById = async (
     c: Context<HonoCustomType>,
@@ -119,7 +120,7 @@ const UserBindAddressModule = {
     },
     getBindedAddresses: async (c: Context<HonoCustomType>) => {
         const { user_id } = c.get("userPayload");
-        const { limit, offset, query } = c.req.query();
+        await ensureDefaultMailboxForUser(c, user_id); const { limit, offset, query } = c.req.query();
         const params = [String(user_id)];
         const addressQuery = query?.trim();
         if (addressQuery && (addressQuery.length > 100 || /[%_]/.test(addressQuery))) {
