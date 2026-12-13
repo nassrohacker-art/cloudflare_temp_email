@@ -167,7 +167,7 @@ onMounted(async () => {
         </router-link>
       </div>
       <div class="header-right">
-        <n-button v-if="isLoggedIn" type="primary" @click="handleLogout">Logout</n-button>
+        <n-button v-if="isLoggedIn" type="error" @click="handleLogout">Logout</n-button>
         
       </div>
     </div>
