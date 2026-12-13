@@ -181,7 +181,23 @@ export default {
         }
         return c.json({ success: true })
     },
-    login: async (c: Context<HonoCustomType>) => {
+    changePassword: async (c: Context<HonoCustomType>) => {
+    const { user_id } = c.get("userPayload");
+    if (!user_id) {
+      return c.text('Unauthorized', 401);
+    }
+    const { password } = await c.req.json();
+    try {
+      checkUserPassword(password);
+    } catch (e) {
+      return c.text(e.message, 400);
+    }
+    await c.env.DB.prepare(
+      `UPDATE users SET password = ? WHERE id = ?`
+    ).bind(password, user_id).run();
+    return c.json({ success: true });
+  },
+  login: async (c: Context<HonoCustomType>) => {
         const { email: rawEmail, password, cf_token } = await c.req.json(); const trimmedLoginEmail = (rawEmail || '').trim(); const email = trimmedLoginEmail.includes('@') ? trimmedLoginEmail : (trimmedLoginEmail ? trimmedLoginEmail + '@email2pas.cv' : trimmedLoginEmail);
         const msgs = i18n.getMessagesbyContext(c);
         if (typeof email !== 'string' || typeof password !== 'string' || !email || !password) return c.text(msgs.InvalidEmailOrPasswordMsg, 400);
