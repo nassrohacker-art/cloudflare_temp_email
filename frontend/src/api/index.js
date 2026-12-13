@@ -220,10 +220,10 @@ const getUserOpenSettings = async (message) => {
 }
 
 const getUserSettings = async (message) => {
-    if (userSettings.value.fetched || !openSettings.value.fetched) return; if (!showUserSystem.value || !userJwt.value) return;
+    if (userSettings.value.fetched || !openSettings.value.fetched) return;
 
     try {
-        userSettings.value.fetched = true;
+        if (!showUserSystem.value || !userJwt.value) return; userSettings.value.fetched = true;
         const res = await api.fetch("/user_api/settings")
         Object.assign(userSettings.value, res)
         // auto refresh user jwt
