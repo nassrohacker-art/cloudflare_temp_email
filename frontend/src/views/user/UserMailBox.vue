@@ -108,7 +108,6 @@ onMounted(async () => {
     <div class="user-mailbox-top">
       <MailBox :key="mailBoxKey" :address="displayAddress" :address-filter-options="addressFilterOptions" :display-address-id="displayAddressId" :enable-user-delete-email="openSettings.enableUserDeleteEmail" :fetch-mail-data="fetchMailData" :delete-mail="deleteMail" :show-filter-input="false" :show-pagination="false" :show-refresh="false" />
     </div>
-    </div>
     <n-modal v-model:show="showChangePassword" preset="dialog" title="Change Password">
       <n-form>
         <n-form-item label="New Password">
