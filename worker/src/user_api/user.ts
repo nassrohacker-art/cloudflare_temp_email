@@ -78,7 +78,7 @@ export default {
         }
         // check request
         const { email, password, code, cf_token } = await c.req.json();
-        if (!email || !password) {
+        if (typeof email !== 'string' || typeof password !== 'string' || !email || !password) {
             return c.text(msgs.InvalidEmailOrPasswordMsg, 400)
         }
         checkUserPassword(password);
