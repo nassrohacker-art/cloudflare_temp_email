@@ -61,7 +61,7 @@ onMounted(async () => {
   <div class="user-mailbox">
     <div class="user-mailbox-address" v-if="displayAddress">
       <span class="user-mailbox-address-text">{{ displayAddress }}</span>
-      <n-button size="small" type="primary" @click="copyAddress">Copy</n-button>
+      <n-button class="user-mailbox-copy" size="medium" type="primary" @click="copyAddress">Copy</n-button>
     </div>
     <div class="user-mailbox-header">
       <div class="user-mailbox-title">
@@ -84,11 +84,11 @@ onMounted(async () => {
 .user-mailbox-address {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: center;  background: #ffffff;  border-radius: 12px;  padding: 12px 16px;
   gap: 8px;
-  font-size: 16px;
+  font-size: 19px;
 }
-.user-mailbox-address-text {
+.user-mailbox-copy { font-size: 19px; } .user-mailbox-address-text {
   overflow-wrap: anywhere;
   overflow: hidden;
   display: -webkit-box;
@@ -99,7 +99,7 @@ onMounted(async () => {
 .user-mailbox-header {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: space-between; padding: 0 12px;
   gap: 8px;
   margin-top: 4px;
 }
