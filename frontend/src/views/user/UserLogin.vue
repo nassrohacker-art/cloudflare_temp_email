@@ -97,7 +97,7 @@ onMounted(async () => {
       await emailLoginWithGithub();
     }
   }
-  if (userTab.value) {
+  if (userTab.value === 'signin' || userTab.value === 'signup') {
     tabValue.value = userTab.value;
   }
 });
