@@ -4,6 +4,7 @@ import { useScopedI18n } from '@/i18n/app';
 import { api } from '../../api';
 import { useGlobalState } from '../../store';
 import MailBox from '../../components/MailBox.vue';
+import { hashPassword } from '@/utils';
 
 const message = useMessage()
 const { openSettings, userSettings, jwt } = useGlobalState()
@@ -53,6 +54,37 @@ const deleteMail = async (mail) => {
     message.error(t('deleteFail'));
   }
 };
+const showChangePassword = ref(false);
+const newPassword = ref('');
+const confirmPassword = ref('');
+const changingPassword = ref(false);
+const openChangePassword = () => {
+  newPassword.value = '';
+  confirmPassword.value = '';
+  showChangePassword.value = true;
+};
+const changePassword = async () => {
+  if (!newPassword.value) {
+    message.error('Please enter a new password');
+    return;
+  }
+  if (newPassword.value !== confirmPassword.value) {
+    message.error('Passwords do not match');
+    return;
+  }
+  changingPassword.value = true;
+  try {
+    await api.userChangePassword(await hashPassword(newPassword.value));
+    message.success('Password changed successfully');
+    newPassword.value = '';
+    confirmPassword.value = '';
+    showChangePassword.value = false;
+  } catch (e) {
+    message.error(e.message || 'Failed to change password');
+  } finally {
+    changingPassword.value = false;
+  }
+};
 onMounted(async () => {
   await fetchAddresData();
 });
@@ -62,6 +94,9 @@ onMounted(async () => {
     <div class="user-mailbox-address" v-if="displayAddress">
       <span class="user-mailbox-address-text">{{ displayAddress }}</span>
       <n-button class="user-mailbox-copy" size="medium" type="primary" @click="copyAddress">Copy</n-button>
+    </div>
+    <div class="user-mailbox-change-password">
+      <n-button size="small" @click="openChangePassword">Change Password</n-button>
     </div>
     <div class="user-mailbox-header">
       <div class="user-mailbox-title">
@@ -73,6 +108,20 @@ onMounted(async () => {
     <div class="user-mailbox-top">
       <MailBox :key="mailBoxKey" :address="displayAddress" :address-filter-options="addressFilterOptions" :display-address-id="displayAddressId" :enable-user-delete-email="openSettings.enableUserDeleteEmail" :fetch-mail-data="fetchMailData" :delete-mail="deleteMail" :show-filter-input="false" :show-pagination="false" :show-refresh="false" />
     </div>
+    </div>
+    <n-modal v-model:show="showChangePassword" preset="dialog" title="Change Password">
+      <n-form>
+        <n-form-item label="New Password">
+          <n-input v-model:value="newPassword" type="password" show-password-on="click" placeholder="" />
+        </n-form-item>
+        <n-form-item label="Confirm Password">
+          <n-input v-model:value="confirmPassword" type="password" show-password-on="click" placeholder="" @keyup.enter="changePassword" />
+        </n-form-item>
+      </n-form>
+      <template #action>
+        <n-button type="primary" :loading="changingPassword" @click="changePassword">Change Password</n-button>
+      </template>
+    </n-modal>
   </div>
 </template>
 <style scoped>
@@ -103,7 +152,7 @@ onMounted(async () => {
   align-items: center;
   justify-content: space-between; padding: 0 12px;
   gap: 8px;
-  margin-top: 36px;
+  margin-top: 24px;
 }
 .user-mailbox-title {
   display: flex;
