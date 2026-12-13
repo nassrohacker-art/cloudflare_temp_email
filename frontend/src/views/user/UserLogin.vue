@@ -35,10 +35,10 @@ const emailLogin = async () => {
     message.success(t('loginSuccess'));
     router.push(getRouterPathWithLang('/user'));
   } catch (e) {
-    message.error(e.message || t('loginFail'));
+    message.error(e.message || t('loginFail')); resetLoginTurnstile();
   }
 };
-const onLoginTurnstileVerified = (token) => { loginCfToken.value = token }
+const onLoginTurnstileVerified = (token) => { loginCfToken.value = token }; const resetLoginTurnstile = () => { loginCfToken.value = ""; loginTurnstileRef.value?.refresh?.(); }; const resetSignupTurnstile = () => { signupCfToken.value = ""; signupTurnstileRef.value?.refresh?.(); }; const resetResetTurnstile = () => { resetCfToken.value = ""; resetTurnstileRef.value?.refresh?.(); };
 const emailSignup = async () => {
   if (!user.value.email || !user.value.password) {
     message.error(t('pleaseInput'));
@@ -49,7 +49,7 @@ const emailSignup = async () => {
     tabValue.value = 'signin';
     message.success(t('signupSuccess'));
   } catch (e) {
-    message.error(e.message || t('signupFail'));
+    message.error(e.message || t('signupFail')); resetSignupTurnstile();
   }
 };
 const onSignupTurnstileVerified = (token) => { signupCfToken.value = token }
@@ -63,7 +63,7 @@ const emailReset = async () => {
     tabValue.value = 'signin';
     message.success(t('resetSuccess'));
   } catch (e) {
-    message.error(e.message || t('resetFail'));
+    message.error(e.message || t('resetFail')); resetResetTurnstile();
   }
 };
 const onResetTurnstileVerified = (token) => { resetCfToken.value = token }
@@ -115,7 +115,7 @@ onMounted(async () => {
           <n-form-item :label="t('email')"><n-input v-model:value="user.email" :placeholder="t('email')" /></n-form-item>
           <n-form-item :label="t('password')"><n-input v-model:value="user.password" type="password" show-password-on="click" :placeholder="t('password')" /></n-form-item>
           <n-form-item v-if="openSettings.enableUserSystem && openSettings.enableTurnstile" :label="t('verify')">
-            <Turnstile ref="loginTurnstileRef" v-if="openSettings.enableTurnstile" @verified="onLoginTurnstileVerified" />
+            <Turnstile ref="loginTurnstileRef" v-if="openSettings.enableTurnstile" v-model:value="loginCfToken" @verified="onLoginTurnstileVerified" />
           </n-form-item>
           <n-button type="primary" block @click="emailLogin">{{ t('signIn') }}</n-button>
         </n-form>
@@ -132,7 +132,7 @@ onMounted(async () => {
           </n-form-item>
           <n-form-item :label="t('password')"><n-input v-model:value="user.password" type="password" show-password-on="click" :placeholder="t('password')" /></n-form-item>
           
-          <n-form-item v-if="openSettings.enableUserSystem && openSettings.enableTurnstile" :label="t('verify')"><Turnstile ref="signupTurnstileRef" v-if="openSettings.enableTurnstile" @verified="onSignupTurnstileVerified" /></n-form-item><n-button type="primary" block @click="emailSignup">{{ t('signUp') }}</n-button>
+          <n-form-item v-if="openSettings.enableUserSystem && openSettings.enableTurnstile" :label="t('verify')"><Turnstile ref="signupTurnstileRef" v-if="openSettings.enableTurnstile" v-model:value="signupCfToken" @verified="onSignupTurnstileVerified" /></n-form-item><n-button type="primary" block @click="emailSignup">{{ t('signUp') }}</n-button>
         </n-form>
       </n-tab-pane>
       
@@ -142,7 +142,7 @@ onMounted(async () => {
         <n-form-item :label="t('email')"><n-input v-model:value="user.email" :placeholder="t('email')" /></n-form-item>
         <n-form-item :label="t('password')"><n-input v-model:value="user.password" type="password" show-password-on="click" :placeholder="t('password')" /></n-form-item>
         <n-form-item v-if="openSettings.enableUserSystem && openSettings.enableTurnstile" :label="t('verify')">
-          <Turnstile ref="loginTurnstileRef" v-if="openSettings.enableTurnstile" @verified="onLoginTurnstileVerified" />
+          <Turnstile ref="loginTurnstileRef" v-if="openSettings.enableTurnstile" v-model:value="loginCfToken" @verified="onLoginTurnstileVerified" />
         </n-form-item>
         <n-button type="primary" block @click="emailLogin">{{ t('signIn') }}</n-button>
       </n-form>
@@ -159,7 +159,7 @@ onMounted(async () => {
         </n-form-item>
         <n-form-item :label="t('password')"><n-input v-model:value="user.password" type="password" show-password-on="click" :placeholder="t('password')" /></n-form-item>
         
-        <n-form-item v-if="openSettings.enableUserSystem && openSettings.enableTurnstile" :label="t('verify')"><Turnstile ref="signupTurnstileRef" v-if="openSettings.enableTurnstile" @verified="onSignupTurnstileVerified" /></n-form-item><n-button type="primary" block @click="emailSignup">{{ t('signUp') }}</n-button>
+        <n-form-item v-if="openSettings.enableUserSystem && openSettings.enableTurnstile" :label="t('verify')"><Turnstile ref="signupTurnstileRef" v-if="openSettings.enableTurnstile" v-model:value="signupCfToken" @verified="onSignupTurnstileVerified" /></n-form-item><n-button type="primary" block @click="emailSignup">{{ t('signUp') }}</n-button>
       </n-form>
     </div>
     
