@@ -45,7 +45,7 @@ const emailSignup = async () => {
     return;
   }
   try {
-    await api.userSignup(user.value.email, hashPassword(user.value.password), signupCfToken.value);
+    await api.userSignup(user.value.email, hashPassword(user.value.password), signupCfToken.value, user.value.code);
     tabValue.value = 'signin';
     message.success(t('signupSuccess'));
   } catch (e) {
@@ -107,13 +107,13 @@ onMounted(async () => {
     <div class="auth-tab-row">
       <button type="button" class="auth-tab-btn" :class="{ active: tabValue === 'signin' }" @click="handleTabChange('signin')">{{ t('signIn') }}</button>
       <button type="button" class="auth-tab-btn" :class="{ active: tabValue === 'signup' }" @click="handleTabChange('signup')">{{ t('signUp') }}</button>
-      <button type="button" class="auth-tab-btn" :class="{ active: tabValue === 'reset' }" @click="handleTabChange('reset')">{{ t('resetPassword') }}</button>
+      
     </div>
     <n-tabs v-model:value="tabValue" type="line" animated :show-pane="false" style="display: none">
       <n-tab-pane name="signin" :tab="t('signIn')">
         <n-form :model="user" label-placement="top">
           <n-form-item :label="t('email')"><n-input v-model:value="user.email" :placeholder="t('email')" /></n-form-item>
-          <n-form-item :label="t('password')"><n-input v-model:value="user.password" type="password" show-password-on="mousedown" :placeholder="t('password')" /></n-form-item>
+          <n-form-item :label="t('password')"><n-input v-model:value="user.password" type="password" show-password-on="click" :placeholder="t('password')" /></n-form-item>
           <n-form-item v-if="openSettings.enableUserSystem && openSettings.enableTurnstile" :label="t('verify')">
             <Turnstile ref="loginTurnstileRef" v-if="openSettings.enableTurnstile" @verified="onLoginTurnstileVerified" />
           </n-form-item>
@@ -123,41 +123,24 @@ onMounted(async () => {
       <n-tab-pane name="signup" :tab="t('signUp')">
         <n-form :model="user" label-placement="top">
           <n-form-item :label="t('email')"><n-input v-model:value="user.email" :placeholder="t('email')" /></n-form-item>
-          <n-form-item v-if="openSettings.enableUserSystem && openSettings.enableTurnstile" :label="t('verify')">
-            <Turnstile ref="signupTurnstileRef" v-if="openSettings.enableTurnstile" @verified="onSignupTurnstileVerified" />
-          </n-form-item>
+          
           <n-form-item v-if="openSettings.enableUserSystem && openSettings.enableEmailVerify" :label="t('verifyCode')">
             <n-input-group>
               <n-input v-model:value="user.code" :placeholder="t('verifyCode')" />
               <n-button type="primary" @click="sendSignupCode">{{ t('sendCode') }}</n-button>
             </n-input-group>
           </n-form-item>
-          <n-form-item :label="t('password')"><n-input v-model:value="user.password" type="password" show-password-on="mousedown" :placeholder="t('password')" /></n-form-item>
-          <n-form-item :label="t('username')"><n-input v-model:value="signupName" :placeholder="t('username')" /></n-form-item>
-          <n-button type="primary" block @click="emailSignup">{{ t('signUp') }}</n-button>
+          <n-form-item :label="t('password')"><n-input v-model:value="user.password" type="password" show-password-on="click" :placeholder="t('password')" /></n-form-item>
+          
+          <n-form-item v-if="openSettings.enableUserSystem && openSettings.enableTurnstile" :label="t('verify')"><Turnstile ref="signupTurnstileRef" v-if="openSettings.enableTurnstile" @verified="onSignupTurnstileVerified" /></n-form-item><n-button type="primary" block @click="emailSignup">{{ t('signUp') }}</n-button>
         </n-form>
       </n-tab-pane>
-      <n-tab-pane name="reset" :tab="t('resetPassword')">
-        <n-form :model="user" label-placement="top">
-          <n-form-item :label="t('email')"><n-input v-model:value="user.email" :placeholder="t('email')" /></n-form-item>
-          <n-form-item v-if="openSettings.enableUserSystem && openSettings.enableTurnstile" :label="t('verify')">
-            <Turnstile ref="resetTurnstileRef" v-if="openSettings.enableTurnstile" @verified="onResetTurnstileVerified" />
-          </n-form-item>
-          <n-form-item v-if="openSettings.enableUserSystem && openSettings.enableEmailVerify" :label="t('verifyCode')">
-            <n-input-group>
-              <n-input v-model:value="user.code" :placeholder="t('verifyCode')" />
-              <n-button type="primary" @click="sendResetCode">{{ t('sendCode') }}</n-button>
-            </n-input-group>
-          </n-form-item>
-          <n-form-item :label="t('password')"><n-input v-model:value="user.password" type="password" show-password-on="mousedown" :placeholder="t('password')" /></n-form-item>
-          <n-button type="primary" block @click="emailReset">{{ t('resetPassword') }}</n-button>
-        </n-form>
-      </n-tab-pane>
+      
     </n-tabs>
     <div v-if="tabValue === 'signin'" class="tab-pane-body">
       <n-form :model="user" label-placement="top">
         <n-form-item :label="t('email')"><n-input v-model:value="user.email" :placeholder="t('email')" /></n-form-item>
-        <n-form-item :label="t('password')"><n-input v-model:value="user.password" type="password" show-password-on="mousedown" :placeholder="t('password')" /></n-form-item>
+        <n-form-item :label="t('password')"><n-input v-model:value="user.password" type="password" show-password-on="click" :placeholder="t('password')" /></n-form-item>
         <n-form-item v-if="openSettings.enableUserSystem && openSettings.enableTurnstile" :label="t('verify')">
           <Turnstile ref="loginTurnstileRef" v-if="openSettings.enableTurnstile" @verified="onLoginTurnstileVerified" />
         </n-form-item>
@@ -167,36 +150,19 @@ onMounted(async () => {
     <div v-if="tabValue === 'signup'" class="tab-pane-body">
       <n-form :model="user" label-placement="top">
         <n-form-item :label="t('email')"><n-input v-model:value="user.email" :placeholder="t('email')" /></n-form-item>
-        <n-form-item v-if="openSettings.enableUserSystem && openSettings.enableTurnstile" :label="t('verify')">
-          <Turnstile ref="signupTurnstileRef" v-if="openSettings.enableTurnstile" @verified="onSignupTurnstileVerified" />
-        </n-form-item>
+        
         <n-form-item v-if="openSettings.enableUserSystem && openSettings.enableEmailVerify" :label="t('verifyCode')">
           <n-input-group>
             <n-input v-model:value="user.code" :placeholder="t('verifyCode')" />
             <n-button type="primary" @click="sendSignupCode">{{ t('sendCode') }}</n-button>
           </n-input-group>
         </n-form-item>
-        <n-form-item :label="t('password')"><n-input v-model:value="user.password" type="password" show-password-on="mousedown" :placeholder="t('password')" /></n-form-item>
-        <n-form-item :label="t('username')"><n-input v-model:value="signupName" :placeholder="t('username')" /></n-form-item>
-        <n-button type="primary" block @click="emailSignup">{{ t('signUp') }}</n-button>
+        <n-form-item :label="t('password')"><n-input v-model:value="user.password" type="password" show-password-on="click" :placeholder="t('password')" /></n-form-item>
+        
+        <n-form-item v-if="openSettings.enableUserSystem && openSettings.enableTurnstile" :label="t('verify')"><Turnstile ref="signupTurnstileRef" v-if="openSettings.enableTurnstile" @verified="onSignupTurnstileVerified" /></n-form-item><n-button type="primary" block @click="emailSignup">{{ t('signUp') }}</n-button>
       </n-form>
     </div>
-    <div v-if="tabValue === 'reset'" class="tab-pane-body">
-      <n-form :model="user" label-placement="top">
-        <n-form-item :label="t('email')"><n-input v-model:value="user.email" :placeholder="t('email')" /></n-form-item>
-        <n-form-item v-if="openSettings.enableUserSystem && openSettings.enableTurnstile" :label="t('verify')">
-          <Turnstile ref="resetTurnstileRef" v-if="openSettings.enableTurnstile" @verified="onResetTurnstileVerified" />
-        </n-form-item>
-        <n-form-item v-if="openSettings.enableUserSystem && openSettings.enableEmailVerify" :label="t('verifyCode')">
-          <n-input-group>
-            <n-input v-model:value="user.code" :placeholder="t('verifyCode')" />
-            <n-button type="primary" @click="sendResetCode">{{ t('sendCode') }}</n-button>
-          </n-input-group>
-        </n-form-item>
-        <n-form-item :label="t('password')"><n-input v-model:value="user.password" type="password" show-password-on="mousedown" :placeholder="t('password')" /></n-form-item>
-        <n-button type="primary" block @click="emailReset">{{ t('resetPassword') }}</n-button>
-      </n-form>
-    </div>
+    
   </n-card>
 </template>
 <style scoped>
