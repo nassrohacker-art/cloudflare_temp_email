@@ -21,7 +21,7 @@ const message = useMessage()
 const notification = useNotification()
 const {
   toggleDark, isDark, isTelegram, showAdminPage, showUserSystem,
-  showAuth, auth, loading, openSettings, preferredLocale, userSettings
+  showAuth, auth, userJwt, loading, openSettings, preferredLocale, userSettings
 } = useGlobalState()
 const route = useRoute()
 const router = useRouter()
@@ -40,7 +40,7 @@ const { t } = useScopedI18n('views.Header')
 // the drawer closed, leaving a language list lingering on the page.
 // Inline items live inside the drawer, so they show while it is open and
 // disappear with it, and the drawer contents are unmounted on close.
-const isLoggedIn = computed(() => Boolean(userSettings.value?.user_id || auth.value))
+const isLoggedIn = computed(() => Boolean(userSettings.value?.user_id || auth.value || userJwt.value))
 const menuOptions = computed(() => {
   if (!isLoggedIn.value) return []
   return [{ label: 'Logout', key: 'logout' }]
