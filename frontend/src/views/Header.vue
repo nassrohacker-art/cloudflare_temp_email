@@ -49,7 +49,7 @@ const handleLogout = async () => {
   {
     showMobileMenu.value = false
     try { await api.logout() } catch (e) { console.error(e) }
-    localStorage.removeItem('jwt'); auth.value = ''; router.push(getRouterPathWithLang('/user/login'))
+    localStorage.removeItem('jwt'); auth.value = ''; window.location.reload()
     return
   }
   showMobileMenu.value = false
