@@ -21,7 +21,7 @@ const user = ref({
 });
 const signupCfToken = ref(""); const signupName = computed({ get: () => user.value.email.split("@")[0], set: (v) => { } }); watch(() => user.value.email, () => { });
 const resetCfToken = ref("")
-const loginCfToken = ref(""); const loginEmailFocused = ref(false);
+const loginCfToken = ref(""); const loginEmailFocused = ref(false); const loginPasswordFocused = ref(false); const signupNameFocused = ref(false);
 const signupTurnstileRef = ref(null)
 const resetTurnstileRef = ref(null)
 const loginTurnstileRef = ref(null)
@@ -113,7 +113,7 @@ onMounted(async () => {
       <n-tab-pane name="signin" :tab="t('signIn')">
         <n-form :model="user" label-placement="top">
           <n-form-item :label="t('email')"><n-input v-model:value="user.email" :placeholder="t('email')" /></n-form-item>
-          <n-form-item :label="t('password')"><n-input v-model:value="user.password" type="password" show-password-on="click" :placeholder="t('password')" /></n-form-item>
+          <n-form-item :label="t('password')"><n-input v-model:value="user.password" type="password" show-password-on="click" :placeholder="loginPasswordFocused ? '' : t('password')" @focus="loginPasswordFocused = true" @blur="loginPasswordFocused = false" /></n-form-item>
           <n-form-item v-if="openSettings.enableUserSystem && openSettings.enableTurnstile" :label="t('verify')">
             <Turnstile ref="loginTurnstileRef" v-if="openSettings.enableTurnstile" v-model:value="loginCfToken" @verified="onLoginTurnstileVerified" />
           </n-form-item>
@@ -130,7 +130,7 @@ onMounted(async () => {
               <n-button type="primary" @click="sendSignupCode">{{ t('sendCode') }}</n-button>
             </n-input-group>
           </n-form-item>
-          <n-form-item :label="t('password')"><n-input v-model:value="user.password" type="password" show-password-on="click" :placeholder="t('password')" /></n-form-item>
+          <n-form-item :label="t('password')"><n-input v-model:value="user.password" type="password" show-password-on="click" :placeholder="loginPasswordFocused ? '' : t('password')" @focus="loginPasswordFocused = true" @blur="loginPasswordFocused = false" /></n-form-item>
           
           <n-form-item v-if="openSettings.enableUserSystem && openSettings.enableTurnstile" :label="t('verify')"><Turnstile ref="signupTurnstileRef" v-if="openSettings.enableTurnstile" v-model:value="signupCfToken" @verified="onSignupTurnstileVerified" /></n-form-item><n-button type="primary" block @click="emailSignup">{{ t('signUp') }}</n-button>
         </n-form>
@@ -140,7 +140,7 @@ onMounted(async () => {
     <div v-if="tabValue === 'signin'" class="tab-pane-body">
       <n-form :model="user" label-placement="top">
         <n-form-item :label="t('email')"><n-input v-model:value="user.email" :placeholder="loginEmailFocused ? '' : t('email')" @focus="loginEmailFocused = true" @blur="loginEmailFocused = false" /></n-form-item>
-        <n-form-item :label="t('password')"><n-input v-model:value="user.password" type="password" show-password-on="click" :placeholder="t('password')" /></n-form-item>
+        <n-form-item :label="t('password')"><n-input v-model:value="user.password" type="password" show-password-on="click" :placeholder="loginPasswordFocused ? '' : t('password')" @focus="loginPasswordFocused = true" @blur="loginPasswordFocused = false" /></n-form-item>
         <n-form-item v-if="openSettings.enableUserSystem && openSettings.enableTurnstile" :label="t('verify')">
           <Turnstile ref="loginTurnstileRef" v-if="openSettings.enableTurnstile" v-model:value="loginCfToken" @verified="onLoginTurnstileVerified" />
         </n-form-item>
@@ -149,7 +149,7 @@ onMounted(async () => {
     </div>
     <div v-if="tabValue === 'signup'" class="tab-pane-body">
       <n-form :model="user" label-placement="top">
-        <n-form-item label="Name"><n-input v-model:value="user.email" placeholder="Name"><template #suffix>@email2pas.cv</template></n-input></n-form-item>
+        <n-form-item label="Name"><n-input v-model:value="user.email" :placeholder="signupNameFocused ? '' : 'Name'" @focus="signupNameFocused = true" @blur="signupNameFocused = false"><template #suffix>@email2pas.cv</template></n-input></n-form-item>
         
         <n-form-item v-if="false" :label="t('verifyCode')">
           <n-input-group>
@@ -157,7 +157,7 @@ onMounted(async () => {
             <n-button type="primary" @click="sendSignupCode">{{ t('sendCode') }}</n-button>
           </n-input-group>
         </n-form-item>
-        <n-form-item :label="t('password')"><n-input v-model:value="user.password" type="password" show-password-on="click" :placeholder="t('password')" /></n-form-item>
+        <n-form-item :label="t('password')"><n-input v-model:value="user.password" type="password" show-password-on="click" :placeholder="loginPasswordFocused ? '' : t('password')" @focus="loginPasswordFocused = true" @blur="loginPasswordFocused = false" /></n-form-item>
         
         <n-form-item v-if="openSettings.enableUserSystem && openSettings.enableTurnstile" :label="t('verify')"><Turnstile ref="signupTurnstileRef" v-if="openSettings.enableTurnstile" v-model:value="signupCfToken" @verified="onSignupTurnstileVerified" /></n-form-item><n-button type="primary" block @click="emailSignup">{{ t('signUp') }}</n-button>
       </n-form>
