@@ -276,7 +276,7 @@ const bindUserAddress = async () => {
     }
 }
 
-export const api = {
+const userLogin = async (email, password, cf_token) => { return await apiFetch('/user_api/login', { method: 'POST', body: { email, password, cf_token } }); }; const userSignup = async (email, password, cf_token, code) => { return await apiFetch('/user_api/register', { method: 'POST', body: { email, password, cf_token, code } }); }; const sendSignupCode = async (email, cf_token) => { return await apiFetch('/user_api/verify_code', { method: 'POST', body: { email, cf_token } }); }; const deleteUserMail = async (id) => { await apiFetch(`/user_api/mails/${id}`, { method: 'DELETE' }); }; const logout = async () => { localStorage.removeItem('jwt'); localStorage.removeItem('userJwt'); userJwt.value = ''; auth.value = ''; }; const userLoginWithGoogle = async (state, clientID) => { return await apiFetch(`/user_api/oauth2/login_url?clientID=${clientID}&state=${state}`, { method: 'GET' }); }; const userLoginWithGithub = async (state, clientID) => { return await apiFetch(`/user_api/oauth2/login_url?clientID=${clientID}&state=${state}`, { method: 'GET' }); }; export const api = {
     fetch: apiFetch,
     proxyMailProcessing,
     getSettings,
@@ -285,5 +285,5 @@ export const api = {
     getUserSettings,
     adminShowAddressCredential,
     adminDeleteAddress,
-    bindUserAddress,
+    bindUserAddress, userLogin, userSignup, sendSignupCode, userLoginWithGoogle, userLoginWithGithub, deleteUserMail, logout,
 }
