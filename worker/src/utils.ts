@@ -364,11 +364,10 @@ export const checkCfTurnstile = async (
     if (!token) {
         throw new Error("Captcha token is required");
     }
-    const reqIp = c.req.raw.headers.get("cf-connecting-ip");
+    // Do not send "remoteip" to siteverify: the token is issued for the IP the challenge service saw, which can differ from cf-connecting-ip on mobile / dual-stack / CGNAT connections, so siteverify would reject a valid token while the widget shows Success. remoteip is optional.
     const formData = new FormData();
     formData.append('secret', c.env.CF_TURNSTILE_SECRET_KEY);
     formData.append('response', token);
-    if (reqIp) formData.append('remoteip', reqIp);
     const url = 'https://challenges.cloudflare.com/turnstile/v0/siteverify';
     const result = await fetch(url, {
         body: formData,
