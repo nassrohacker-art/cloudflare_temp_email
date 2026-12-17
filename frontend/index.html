@@ -3,6 +3,17 @@
 
 <head>
   <meta charset="UTF-8">
+<script>
+  window.__installPrompt = null;
+  window.addEventListener('beforeinstallprompt', function (e) {
+    e.preventDefault();
+    window.__installPrompt = e;
+    window.dispatchEvent(new Event('installpromptready'));
+  });
+  window.addEventListener('appinstalled', function () {
+    window.__installPrompt = null;
+  });
+</script>
   <link rel="icon" href="/logo.png">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Emails</title>
