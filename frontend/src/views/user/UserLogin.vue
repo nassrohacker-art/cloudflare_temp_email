@@ -14,6 +14,15 @@ const message = useMessage();
 const { t } = useScopedI18n('views.user.UserLogin')
 const tabValue = ref("signin"); const router = useRouter();
 const showModal = ref(false);
+const showInstall = ref(false);
+let deferredInstallPrompt = null;
+const installApp = async () => {
+  if (!deferredInstallPrompt) return;
+  deferredInstallPrompt.prompt();
+  const { outcome } = await deferredInstallPrompt.userChoice;
+  if (outcome === 'accepted') showInstall.value = false;
+  deferredInstallPrompt = null;
+};
 const user = ref({
   email: "",
   password: "",
@@ -85,6 +94,8 @@ const getOauth2SessionStateAndCode = () => {
   return null;
 };
 onMounted(async () => {
+  window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstallPrompt = e; showInstall.value = true; });
+  window.addEventListener('appinstalled', () => { showInstall.value = false; deferredInstallPrompt = null; });
   await api.getSettings(message);
   const oauth2Session = getOauth2SessionStateAndCode();
   if (oauth2Session) {
@@ -145,6 +156,10 @@ onMounted(async () => {
           <Turnstile ref="loginTurnstileRef" v-if="openSettings.enableTurnstile" v-model:value="loginCfToken" @verified="onLoginTurnstileVerified" />
         </n-form-item>
         <n-button type="primary" block @click="emailLogin">{{ t('signIn') }}</n-button>
+        <button v-if="showInstall" type="button" class="install-app-btn" @click="installApp">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m6 11 6 6 6-6"/><path d="M4 21h16"/></svg>
+          Install Emails app
+        </button>
       </n-form>
     </div>
     <div v-if="tabValue === 'signup'" class="tab-pane-body">
@@ -160,6 +175,10 @@ onMounted(async () => {
         <n-form-item :label="t('password')"><n-input v-model:value="user.password" type="password" show-password-on="click" :placeholder="loginPasswordFocused ? '' : t('password')" @focus="loginPasswordFocused = true" @blur="loginPasswordFocused = false" /></n-form-item>
         
         <n-form-item v-if="openSettings.enableUserSystem && openSettings.enableTurnstile" :label="t('verify')"><Turnstile ref="signupTurnstileRef" v-if="openSettings.enableTurnstile" v-model:value="signupCfToken" @verified="onSignupTurnstileVerified" /></n-form-item><n-button type="primary" block @click="emailSignup">{{ t('signUp') }}</n-button>
+        <button v-if="showInstall" type="button" class="install-app-btn" @click="installApp">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m6 11 6 6 6-6"/><path d="M4 21h16"/></svg>
+          Install Emails app
+        </button>
       </n-form>
     </div>
     
@@ -190,6 +209,8 @@ onMounted(async () => {
   border-bottom-color: #2080f0;
   font-weight: 600;
 }
+.install-app-btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; margin-top: 12px; padding: 12px; background: #eff6ff; color: #2563eb; border: 1px solid #bfdbfe; border-radius: 12px; font-size: 16px; font-weight: 600; cursor: pointer; }
+.install-app-btn svg { width: 18px; height: 18px; flex: none; }
 .tab-pane-body {
   padding-top: 4px;
 }
