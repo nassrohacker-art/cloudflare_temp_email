@@ -22,6 +22,7 @@ const installApp = async () => {
   const { outcome } = await deferredInstallPrompt.userChoice;
   if (outcome === 'accepted') showInstall.value = false;
   deferredInstallPrompt = null;
+  window.__installPrompt = null;
 };
 const user = ref({
   email: "",
@@ -94,6 +95,14 @@ const getOauth2SessionStateAndCode = () => {
   return null;
 };
 onMounted(async () => {
+    const syncInstallPrompt = () => {
+      if (window.__installPrompt) {
+        deferredInstallPrompt = window.__installPrompt;
+        showInstall.value = true;
+      }
+    };
+  syncInstallPrompt();
+  window.addEventListener('installpromptready', syncInstallPrompt);
   window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); deferredInstallPrompt = e; showInstall.value = true; });
   window.addEventListener('appinstalled', () => { showInstall.value = false; deferredInstallPrompt = null; });
   await api.getSettings(message);
